@@ -1,24 +1,49 @@
+from string import ascii_lowercase, ascii_uppercase
 from typing import Any, Dict, List, Tuple
 
-FILENAME  = "test_input.txt"
+FILENAME  = "input.txt"
 
+
+p1 = {k: v for k, v in zip(ascii_lowercase, range(1, 27))}
+p2 = {k: v for k, v in zip(ascii_uppercase, range(27, 53))}
 
 def get_data(filename: str) -> List[str]:
     with open(filename) as f:
-        data = f.read().splitlines()
-    return [line.split() for line in data]
+        return f.read().splitlines()
 
 
 def sol_one(data):
-    return
+    t = []
+    k = 0
+    for s in data:
+        len_ = len(s)
+        a = s[:len_//2]
+        b = s[len_//2:]
+        t.append(*list(set(a) & set(b)))
+    for c in t:
+        if c.islower():
+            k += p1[c]
+        else:
+            k += p2[c]
+    return k
 
 
 def sol_two(data):
-    return
+    t = []
+    k = 0
+    for i in range(0, len(data), 3):
+        a, b, c = data[i: i+3]
+        t.append(*list(set(a) & set(b) & set(c)))
+    for x in t:
+        if x.islower():
+            k += p1[x]
+        else:
+            k += p2[x]
+    return k
 
 
 def main():
-    t = sol_one(get_data(FILENAME))
+    t = sol_two(get_data(FILENAME))
     print(t)
 
 
