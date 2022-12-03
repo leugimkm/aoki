@@ -4,4 +4,5 @@
 
 - [Day 01: Calorie Counting](/day_01/)
 - [Day 02: Rock Paper Scissors](/day_02/)
-- [Day 03: ](/day_03/)
+- [Day 03: Rucksack Reorganization](/day_03/)
+- [Day 04: ](/day_04/)
