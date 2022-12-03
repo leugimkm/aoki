@@ -49,3 +49,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # output
+    # part one: 7872
+    # part two: 2497
