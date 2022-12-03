@@ -3,9 +3,10 @@ from typing import Any, Dict, List, Tuple
 
 FILENAME  = "input.txt"
 
-
 p1 = {k: v for k, v in zip(ascii_lowercase, range(1, 27))}
 p2 = {k: v for k, v in zip(ascii_uppercase, range(27, 53))}
+HF = lambda c: ord(c) - 96 if c.islower() else ord(c) - 38
+
 
 def get_data(filename: str) -> List[str]:
     with open(filename) as f:
@@ -42,8 +43,22 @@ def sol_two(data):
     return k
 
 
+def sol_one_alt(data) -> int:
+    return sum(
+        HF(*set(s[:len(s)//2]).intersection(s[len(s)//2:])) 
+        for s in data
+    )
+
+
+def sol_two_alt(data) -> int:
+    return sum(
+        HF(*set(data[i:i+3][0]).intersection(*data[i:i+3][1:]))
+        for i in range(0, len(data), 3)
+    )
+
+
 def main():
-    t = sol_two(get_data(FILENAME))
+    t = sol_two_alt(get_data(FILENAME))
     print(t)
 
 
