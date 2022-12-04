@@ -2,9 +2,9 @@ import unittest
 
 from main import get_data, sol_one, sol_two
 
-TEST_INPUT = "test_input.txt"
-EXPECTED_ONE = 0
-EXPECTED_TWO = 0
+TEST_INPUT = "input.txt"
+EXPECTED_ONE = 599
+EXPECTED_TWO = 928
 
 
 class Test(unittest.TestCase):
