@@ -3,8 +3,8 @@ import unittest
 from main import get_data, sol_one, sol_two
 
 TEST_INPUT = "input.txt"
-EXPECTED_ONE = 0
-EXPECTED_TWO = 0
+EXPECTED_ONE = "WCZTHTMPS"
+EXPECTED_TWO = "BLSGJSDTS"
 
 
 class Test(unittest.TestCase):
