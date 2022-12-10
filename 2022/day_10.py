@@ -34,10 +34,12 @@ def part_two(data):
             t.append(r)
             r += int(v)
     t = [t[i:i+40] for i in range(0, 240, 40)]
+    pxs = ""
     for i in range(6):
         for j in range(40):
             m = t[i][j]
             pix = "#" if m in (j-1, j, j+1) else "."
-            print(pix, end="")
-        print()
+            pxs += pix
+        pxs += "\n"
+    # print(pxs)  ERCREPCJ
     return "ERCREPCJ"
