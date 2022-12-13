@@ -2,7 +2,7 @@ from utils import get_data, get_modules
 
 
 def main():
-    year, days = "2022", 12
+    year, days = "2022", 13
     modules = get_modules(year, days)
     for i, module in enumerate(modules, 1):
         data = get_data(f"{year}/inputs/{i:02}.in")
