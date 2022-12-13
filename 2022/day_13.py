@@ -34,12 +34,12 @@ def f(x, y):
 
 def part_one(data):
     data = _parse_data(data)
-    t = []
+    t = 0
     for i, (l, r) in enumerate(data, 1):
         l, r = eval(l), eval(r)
         if f(l, r) < 0:
-            t.append(i)
-    return sum(t)
+            t += i
+    return t
 
 
 def part_two(data):
