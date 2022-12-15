@@ -16,6 +16,7 @@ ANSWERS = (
     (64032, 12729522272),
     (352, 345),
     (5882, 24948),
+    (897, 26683),
 )
 
 
@@ -23,7 +24,7 @@ class SolutionTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.year = "2022"
-        self.modules = get_modules(self.year, 13)
+        self.modules = get_modules(self.year, 14)
 
     def test_part_one(self):
         for i, module in enumerate(self.modules, 1):
