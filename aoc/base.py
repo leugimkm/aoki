@@ -11,7 +11,7 @@ def parse_args():
             Advent of Code
             --------------
 
-                A simple tool to solve Advent of Code problems.
+                A simple tool to run solutions of Advent of Code problems.
         """
         ),
         epilog="",
@@ -20,7 +20,7 @@ def parse_args():
         "-r",
         "--run",
         action="store_true",
-        help="Run program"
+        help="Run current solution for this day"
     )
     parser.add_argument(
         "-a",
@@ -32,12 +32,12 @@ def parse_args():
         "-t",
         "--test",
         action="store_true",
-        help="Run tests"
+        help="Run sample test"
     )
     parser.add_argument(
-        "-y",
-        "--year",
+        "-d",
+        "--date",
         action="store_true",
-        help="Set year"
+        help="Set date: year and day"
     )
     return parser.parse_args()
