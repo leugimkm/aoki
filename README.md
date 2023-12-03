@@ -8,7 +8,7 @@ _Advent of Code_ is an annual event where every day from December 1st to 25th, a
 
 ## Running the solutions
 
-To run the solution with the sample
+Each solution is a standalone script. To run the solution with the provided sample:
 
 ```
 > python aoc -t
