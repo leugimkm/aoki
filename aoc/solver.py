@@ -7,18 +7,21 @@ from utils import (
     get_day,
 )
 
+TEST_FILE = "test.cover"
+INPUT_FILE = "{}/inputs/{:02}.in"
+
 
 @dataclass
 class Data:
     year: str
     day: int
-    test_file: str = "test.cover"
+    test_file: str = TEST_FILE
 
     def get(self):
-        return get_data(f"{self.year}/inputs/{self.day:02}.in")
+        return get_data(INPUT_FILE.format(self.year, self.day))
 
     def get_each(self, day: int):
-        return get_data(f"{self.year}/inputs/{day:02}.in")
+        return get_data(INPUT_FILE.format(self.year, day))
 
     def test(self):
         return get_data(self.test_file)
