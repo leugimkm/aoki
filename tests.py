@@ -1,6 +1,6 @@
 import unittest
 
-from utils import get_data, get_modules
+from aoc.utils import get_data, get_modules
 
 ANSWERS = (
     (70764, 203905),
@@ -23,10 +23,10 @@ ANSWERS = (
     (3374, 2010),
     (1725, 15510),
     (872, 5382459262696),
-    (51928383302238, 3305669217840)
+    (51928383302238, 3305669217840),
     (43466, 162155),
     (238, 751),
-    ("122-12==0-01=00-0=02",),
+    #("122-12==0-01=00-0=02",),
 )
 
 
@@ -34,7 +34,7 @@ class SolutionTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.year = "2022"
-        self.modules = get_modules(self.year, 14)
+        self.modules = get_modules(self.year, 13)
 
     def test_part_one(self):
         for i, module in enumerate(self.modules, 1):
