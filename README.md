@@ -30,12 +30,12 @@ To run the solution with the downloaded input:
 
 ## Table of Content
 
-- [2015](2015/README.md)
-- [2016](2016/README.md)
-- [2017](2017/README.md)
-- [2018](2018/README.md)
-- [2019](2019/README.md)
-- [2020](2020/README.md)
-- [2021](2021/README.md)
-- [2022](2022/README.md)
-- [2023](puzzles/2023/README.md)
+- [AOC-2015](2015/README.md)
+- [AOC-2016](2016/README.md)
+- [AOC-2017](2017/README.md)
+- [AOC-2018](2018/README.md)
+- [AOC-2019](2019/README.md)
+- [AOC-2020](2020/README.md)
+- [AOC-2021](2021/README.md)
+- [AOC-2022](2022/README.md)
+- [AOC-2023](puzzles/2023/README.md)
