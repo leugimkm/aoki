@@ -7,8 +7,8 @@ def get_test(year):
     return [tuple(s.split(", ")) for s in get_data(f"tests/{year}.in")]
 
 
-YEAR = "2022"
-UNTIL = 13
+YEAR = "2023"
+UNTIL = 3
 PATH = "puzzles/{}/inputs/{:02}.in"
 ANSWERS = get_test(YEAR)
 
