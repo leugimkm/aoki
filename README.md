@@ -1,3 +1,12 @@
+![maintenance](https://img.shields.io/maintenance/yes/2023)
+
+                 __                 __           ____                  __   
+      ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__ 
+     / __ `/ __  / | / / _ \/ __ \/ __/  / __ \/ /_   / ___/ __ \/ __  / _ \
+    / /_/ / /_/ /| |/ /  __/ / / / /_   / /_/ / __/  / /__/ /_/ / /_/ /  __/
+    \__,_/\__,_/ |___/\___/_/ /_/\__/   \____/_/     \___/\____/\__,_/\___/ 
+                                                                        
+
 # Advent of Code
 
 Solutions for *Advent of Code* programming puzzles that can be found at [adventofcode.com](https://adventofcode.com)
