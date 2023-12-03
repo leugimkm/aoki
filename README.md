@@ -1,5 +1,24 @@
 # Advent of Code
 
+Solutions for *Advent of Code* programming puzzles that can be found at [adventofcode.com](https://adventofcode.com)
+
+## About Advent of Code
+
+_Advent of Code_ is an annual event where every day from December 1st to 25th, a new programmin puzzle is released. These puzzles ara a fun and challenging way to improve programming skills.
+
+## Running the solutions
+
+To run the solution with the sample
+
+```
+> python aoc -t
+```
+
+To run the solution with the downloaded input:
+```
+> python aoc -r
+```
+
 ## Table of Content
 
 ### 2022
