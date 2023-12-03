@@ -1,50 +1,33 @@
 import unittest
 
-from aoc.utils import get_data, get_modules
+from aoc import *
 
-ANSWERS = (
-    (70764, 203905),
-    (13221, 13131),
-    (7872, 2497),
-    (599, 928),
-    ("WCZTHTMPS", "BLSGJSDTS"),
-    (1896, 3452),
-    (1611443, 2086088),
-    (1688, 410400),
-    (6498, 2531),
-    (11720, "ERCREPCJ"),
-    (64032, 12729522272),
-    (352, 345),
-    (5882, 24948),
-    (897, 26683),
-    (5100463, 11557863040754),
-    (1940, 2469),
-    (3109, 1541449275365),
-    (3374, 2010),
-    (1725, 15510),
-    (872, 5382459262696),
-    (51928383302238, 3305669217840),
-    (43466, 162155),
-    (238, 751),
-    #("122-12==0-01=00-0=02",),
-)
+
+def get_test(year):
+    return [tuple(s.split(", ")) for s in get_data(f"tests/{year}.in")]
+
+
+YEAR = "2022"
+UNTIL = 13
+PATH = "puzzles/{}/inputs/{:02}.in"
+ANSWERS = get_test(YEAR)
 
 
 class SolutionTest(unittest.TestCase):
 
     def setUp(self) -> None:
-        self.year = "2022"
-        self.modules = get_modules(self.year, 13)
+        self.year = YEAR
+        self.modules = get_modules(self.year, UNTIL)
 
     def test_part_one(self):
         for i, module in enumerate(self.modules, 1):
-            data = get_data(f"{self.year}/inputs/{i:02}.in")
-            self.assertEqual(module.part_one(data), ANSWERS[i-1][0])
+            data = get_data(PATH.format(self.year, i))
+            self.assertEqual(str(module.part_one(data)), ANSWERS[i-1][0])
 
     def test_part_two(self):
         for i, module in enumerate(self.modules, 1):
-            data = get_data(f"{self.year}/inputs/{i:02}.in")
-            self.assertEqual(module.part_two(data), ANSWERS[i-1][1])
+            data = get_data(PATH.format(self.year, i))
+            self.assertEqual(str(module.part_two(data)), ANSWERS[i-1][1])
 
 
 if __name__ == "__main__":
