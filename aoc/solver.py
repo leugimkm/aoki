@@ -8,7 +8,7 @@ from utils import (
 )
 
 TEST_FILE = "test.cover"
-INPUT_FILE = "{}/inputs/{:02}.in"
+INPUT_FILE = "puzzles/{}/inputs/{:02}.in"
 
 
 @dataclass

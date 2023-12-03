@@ -8,7 +8,7 @@ URL = "https://adventofcode.com/{}/day/{}/input"
 
 
 def _go_up():
-    sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+    sys.path.append(os.path.join(os.path.dirname(__file__), "..", "puzzles"))
 
 
 def _get_date():
