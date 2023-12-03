@@ -32,7 +32,7 @@ class Solver:
     def __init__(
         self,
         year: Optional[str] = None,
-        day: Optional[int] = None
+        day: Optional[int] = None,
     ) -> None:
         self._yy = year if year is not None else str(get_year())
         self._dd = day if day is not None else get_day()
