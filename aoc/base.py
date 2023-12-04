@@ -1,6 +1,11 @@
 import textwrap
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 
+from utils import get_day, get_year
+
+DAYS = range(1, 26)
+YEARS = range(2015, get_year() + 1)
+
 
 def parse_args():
     """Function to parse arguments."""
@@ -10,11 +15,26 @@ def parse_args():
         description=textwrap.dedent("""\
             Advent of Code
             --------------
-
                 A simple tool to run solutions of Advent of Code problems.
         """
         ),
         epilog="",
+    )
+    parser.add_argument(
+        "day",
+        nargs="?",
+        type=int,
+        default=get_day(),
+        choices=DAYS,
+        help="1-25 (default: %(default)s)",
+    )
+    parser.add_argument(
+        "year",
+        nargs="?",
+        type=int,
+        default=get_year(),
+        choices=YEARS,
+        help=f"2015-{YEARS[-1]} (default: %(default)s)",
     )
     parser.add_argument(
         "-r",
@@ -33,11 +53,5 @@ def parse_args():
         "--test",
         action="store_true",
         help="Run sample test"
-    )
-    parser.add_argument(
-        "-s",
-        "--set",
-        action="store_true",
-        help="Set date: year and day"
     )
     return parser.parse_args()
