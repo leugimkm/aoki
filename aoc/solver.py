@@ -1,11 +1,7 @@
 from dataclasses import dataclass
-from typing import Optional
-from utils import (
-    get_modules,
-    get_data,
-    get_year,
-    get_day,
-)
+from typing import Any
+
+from utils import get_data, get_modules
 
 TEST_FILE = "test.cover"
 INPUT_FILE = "puzzles/{}/inputs/{:02}.in"
@@ -13,60 +9,65 @@ INPUT_FILE = "puzzles/{}/inputs/{:02}.in"
 
 @dataclass
 class Data:
-    year: str
-    day: int
-    test_file: str = TEST_FILE
+    yy: str
+    dd: int
 
-    def get(self):
-        return get_data(INPUT_FILE.format(self.year, self.day))
-
-    def get_each(self, day: int):
-        return get_data(INPUT_FILE.format(self.year, day))
+    def input(self):
+        return get_data(INPUT_FILE.format(self.yy, self.dd))
+    
+    def day(self, day: int):
+        return get_data(INPUT_FILE.format(self.yy, day))
 
     def test(self):
-        return get_data(self.test_file)
+        return get_data(TEST_FILE)
 
 
-class Solver:
+@dataclass
+class Puzzle:
+    year: str
+    day: str
 
-    def __init__(
-        self,
-        year: Optional[str] = None,
-        day: Optional[int] = None,
-    ) -> None:
-        self._yy = year if year is not None else str(get_year())
-        self._dd = day if day is not None else get_day()
-        self.data = Data(self._yy, self._dd)
-        self._modules = get_modules(self._yy, self._dd)
-        self._curr_module = self._modules[self._dd - 1]
+    def __post_init__(self):
+        self.solutions = get_modules(self.year, self.day)
+        self.solution = self.solutions[self.day - 1]
 
-    @property
-    def year(self) -> str:
-        return self._yy
+    def _execute(self, module: Any, fn: str, data: Any):
+        return getattr(module, fn)(data)
 
-    @year.setter
-    def year(self, year: str) -> None:
-        self._yy = year
+    def _solve(self, solution, data, a="part_one", b="part_two"):
+        x = self._execute(solution, a, data)
+        y = self._execute(solution, b, data)
+        return x, y
 
-    @property
-    def day(self) -> int:
-        return self._dd
+    def run(self, data) -> None:
+        return self._solve(self.solution, data)
 
-    @day.setter
-    def day(self, day: int) -> None:
-        self._dd = day 
+    def run_all(self, data) -> None:
+        for i, solution in enumerate(self.solutions, 1):
+            yield self._solve(solution, data.day(i)), i
 
-    def run(self) -> None:
-        self._show(self._curr_module, self.data.get(), self._dd)
 
-    def run_test(self) -> None:
-        self._show(self._curr_module, self.data.test(), self._dd)
+class PuzzleSolver:
 
-    def run_all(self) -> None:
-        for i, module in enumerate(self._modules, 1):
-            self._show(module, self.data.get_each(i), i)
+    def __init__(self, year: int, day: int) -> None:
+        self.year = year
+        self.day = day
+        self.puzzle = Puzzle(year, day)
+        self.data = Data(year, day)
 
-    def _show(self, module, data, day: int) -> None:
-        print(f"--- AOC {self._yy} ... Day {day:02} ---")
-        print(f"Part one: {module.part_one(data)}")
-        print(f"Part two: {module.part_two(data)}")
+    def run(self):
+        a, b = self.puzzle.run(self.data.input())
+        self._show(a, b, self.day)
+
+    def run_test(self):
+        a, b = self.puzzle.run(self.data.test())
+        self._show(a, b, self.day)
+
+    def run_all(self):
+        for (a, b), i in self.puzzle.run_all(self.data):
+            self._show(a, b, i)
+
+    def _show(self, one, two, day: int) -> None:
+        print(f"--- AOC {self.year} ... Day {day:02} ---")
+        print(f"Part one: {one}")
+        print(f"Part two: {two}")
