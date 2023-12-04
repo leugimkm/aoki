@@ -39,3 +39,8 @@ To run the solution with the downloaded input:
 - [AOC-2021](puzzles/2021/README.md)
 - [AOC-2022](puzzles/2022/README.md)
 - [AOC-2023](puzzles/2023/README.md)
+
+
+## Contributing
+
+Contributions are welcome! If you have a different solution or a more efficient approach to any of the puzzles, feel free to make a pull request.
