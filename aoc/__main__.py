@@ -16,7 +16,7 @@ def main():
         solver.run_test()
     if args.all:
         solver.run_all()
-    if args.date:
+    if args.set:
         year = menu_input(get_dirnames(), numbers=True)
         day = int_input("Day: ", min=1, max=25)
         solver.year = year

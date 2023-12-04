@@ -1,19 +1,43 @@
 import importlib
 import os
 import sys
-import urllib
+import urllib.request
 from datetime import date
+from textwrap import dedent
 
 URL = "https://adventofcode.com/{}/day/{}/input"
 DIR = "puzzles"
+TEST_DIR = "tests"
+BODY = dedent("""\
 
 
-def get_year() -> str:
+def _parse_data(data):
+    return
+
+
+def part_one(data):
+    data = _parse_data(data)
+    return
+
+
+def part_two(data):
+    data = _parse_data(data)
+    return
+
+"""
+)
+
+
+def get_year() -> int:
     return date.today().year
 
 
 def get_day() -> int:
     return date.today().day
+
+
+def get_date():
+    return str(get_year()), get_day()
 
 
 def get_dirnames(path: str = DIR):
@@ -43,3 +67,12 @@ def number_of_files(dir_path):
 def get_data(filename: str):
     with open(filename) as f:
         return f.read().splitlines()
+
+
+def get_test(year: str):
+    return [tuple(s.split(", ")) for s in get_data(f"{TEST_DIR}/{year}.in")]
+
+
+def create_file(filename: str, content = BODY):
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(content)

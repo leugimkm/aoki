@@ -35,8 +35,8 @@ def parse_args():
         help="Run sample test"
     )
     parser.add_argument(
-        "-d",
-        "--date",
+        "-s",
+        "--set",
         action="store_true",
         help="Set date: year and day"
     )
