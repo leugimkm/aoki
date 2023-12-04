@@ -1,14 +1,16 @@
 import os
 
-from aoc import get_day, get_year, create_file
+from aoc import get_date, create_file
 
 
 def main():
-    year = get_year()
-    day = get_day()
+    year, day = get_date()
     filename = f"puzzles/{year}/day_{day:02}.py"
     if not os.path.exists(filename):
         create_file(filename)
+        print(f"Dir: {filename} | Created!")
+    else:
+        print(f"Dir: {filename} | Already exists!")
 
 
 if __name__ == "__main__":
