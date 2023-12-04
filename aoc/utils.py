@@ -11,17 +11,17 @@ TEST_DIR = "tests"
 BODY = dedent("""\
 
 
-def _parse_data(data):
+def _parse(data):
     return
 
 
 def part_one(data):
-    data = _parse_data(data)
+    data = _parse(data)
     return
 
 
 def part_two(data):
-    data = _parse_data(data)
+    data = _parse(data)
     return
 
 """
