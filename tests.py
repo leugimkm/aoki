@@ -3,7 +3,7 @@ import unittest
 from aoc import *
 
 PATH = "puzzles/{}/inputs/{:02}.in"
-YEAR, UNTIL = get_date()
+YEAR, DAY = get_date()
 ANSWERS = get_test(YEAR)
 
 
@@ -11,7 +11,8 @@ class SolutionTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.year = YEAR
-        self.modules = get_modules(self.year, UNTIL)
+        self.day = DAY
+        self.modules = get_modules(self.year, self.day)
 
     def test_part_one(self) -> None:
         for i, module in enumerate(self.modules, 1):
