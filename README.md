@@ -17,15 +17,20 @@ _Advent of Code_ is an annual event where every day from December 1st to 25th, a
 
 ## Running the solutions
 
-Each solution is a standalone script. To run the solution with the provided sample:
+Each solution is a standalone script. To run the solution with the provided sample data:
 
 ```
 > python aoc -t
 ```
 
-To run the solution with the downloaded input:
+To run the solution with the downloaded input data:
 ```
 > python aoc -r
+```
+
+To run an specific solution, you need to provide the year and the day, for example:
+```
+> python aoc 2022 4
 ```
 
 ## Table of Content
