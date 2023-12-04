@@ -2,14 +2,8 @@ import unittest
 
 from aoc import *
 
-
-def get_test(year: str):
-    return [tuple(s.split(", ")) for s in get_data(f"tests/{year}.in")]
-
-
 PATH = "puzzles/{}/inputs/{:02}.in"
-YEAR = get_year()
-UNTIL = get_day()
+YEAR, UNTIL = get_date()
 ANSWERS = get_test(YEAR)
 
 
