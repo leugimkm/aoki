@@ -4,11 +4,14 @@ import sys
 import urllib.request
 from datetime import date
 from textwrap import dedent
+from typing import Any, List, Optional, Tuple, TypeVar, Union
 
-URL = "https://adventofcode.com/{}/day/{}/input"
-DIR = "puzzles"
-TEST_DIR = "tests"
-BODY = dedent("""\
+Module = TypeVar("Module")
+URL: str = "https://adventofcode.com/{}/day/{}/input"
+DIR: str = "puzzles"
+TEST_DIR: str = "tests"
+MODULE_PATH: str = "{}.day_{:02}"
+BODY: str = dedent("""\
 
 
 def _parse(data):
@@ -36,28 +39,32 @@ def get_day() -> int:
     return date.today().day
 
 
-def get_date():
-    return str(get_year()), get_day()
+def get_date() -> Tuple[int, int]:
+    return get_year(), get_day()
 
 
-def get_dirnames(path: str = DIR):
+def get_dirnames(path: str = DIR) -> List[Any]:
     return [dirs for dirs in os.listdir(os.path.join(path))]
 
 
-def get_modules(year: str, days: int):
-    sys.path.append(os.path.join(os.path.dirname(__file__), "..", DIR))
+def get_modules(
+        year: str,
+        days: int,
+        dirname: Optional[str] = DIR,
+    ) -> List[Module]:
+    sys.path.append(os.path.join(os.path.dirname(__file__), "..", dirname))
     return [
-        importlib.import_module(f"{year}.day_{day:02}")
+        importlib.import_module(MODULE_PATH.format(year, day))
         for day in range(1, int(days)+1)
     ]
 
 
-def get_input(year, day):
+def get_input(year: int, day: int):
     req = urllib.request.Request(URL.format(year, day))
     return urllib.request.urlopen(req).read().decode()
 
 
-def number_of_files(dir_path):
+def number_of_files(dir_path: str) -> int:
     return sum(
         True for path in os.listdir(dir_path)
         if os.path.isfile(os.path.join(dir_path, path))
@@ -69,10 +76,10 @@ def get_data(filename: str):
         return f.read().splitlines()
 
 
-def get_test(year: str):
+def get_test(year: Union[int, str]):
     return [tuple(s.split(", ")) for s in get_data(f"{TEST_DIR}/{year}.in")]
 
 
-def create_file(filename: str, content = BODY):
+def create_file(filename: str, content: str = BODY) -> None:
     with open(filename, "w", encoding="utf-8") as f:
         f.write(content)
