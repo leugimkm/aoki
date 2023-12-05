@@ -7,6 +7,7 @@ from textwrap import dedent
 from typing import Any, List, Optional, Tuple, TypeVar, Union
 
 Module = TypeVar("Module")
+Data = List[str]
 URL: str = "https://adventofcode.com/{}/day/{}/input"
 DIR: str = "puzzles"
 TEST_DIR: str = "tests"
@@ -71,7 +72,7 @@ def number_of_files(dir_path: str) -> int:
     )
 
 
-def get_data(filename: str) -> List[str]:
+def get_data(filename: str) -> Data:
     with open(filename) as f:
         return f.read().splitlines()
 
