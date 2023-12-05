@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from collections.abc import Generator
-from typing import Optional, Tuple, Union
+from typing import Generator, Optional, Tuple, Union
 
 from utils import get_data, get_modules, Module, Data
 
@@ -49,7 +48,7 @@ class Puzzle:
     def run(self, data: Data) -> Tuple[Union[str, int]]:
         return self._solve(self.solution, data)
 
-    def run_all(self, data: Data) -> Generator[Tuple[Union[str, int]]]:
+    def run_all(self, data: Data) -> Generator[Tuple[Union[str, int]], None, None]:
         for i, solution in enumerate(self.solutions, 1):
             yield self._solve(solution, data.day(i)), i
 
