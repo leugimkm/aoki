@@ -43,7 +43,7 @@ def get_date() -> Tuple[int, int]:
     return get_year(), get_day()
 
 
-def get_dirnames(path: str = DIR) -> List[Any]:
+def get_dirnames(path: Optional[str] = DIR) -> List[Any]:
     return [dirs for dirs in os.listdir(os.path.join(path))]
 
 
@@ -59,7 +59,7 @@ def get_modules(
     ]
 
 
-def get_input(year: int, day: int):
+def get_input(year: int, day: int) -> str:
     req = urllib.request.Request(URL.format(year, day))
     return urllib.request.urlopen(req).read().decode()
 
@@ -71,15 +71,15 @@ def number_of_files(dir_path: str) -> int:
     )
 
 
-def get_data(filename: str):
+def get_data(filename: str) -> List[str]:
     with open(filename) as f:
         return f.read().splitlines()
 
 
-def get_test(year: Union[int, str]):
+def get_test(year: Union[int, str]) -> Tuple[str, str]:
     return [tuple(s.split(", ")) for s in get_data(f"{TEST_DIR}/{year}.in")]
 
 
-def create_file(filename: str, content: str = BODY) -> None:
+def create_file(filename: str, content: Optional[str] = BODY) -> None:
     with open(filename, "w", encoding="utf-8") as f:
         f.write(content)
