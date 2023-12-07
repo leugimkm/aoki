@@ -60,9 +60,16 @@ def get_modules(
     ]
 
 
-def get_input(year: int, day: int) -> str:
+def get_input(year: int, day: int, session: str) -> str:
     req = urllib.request.Request(URL.format(year, day))
-    return urllib.request.urlopen(req).read().decode()
+    req.add_header("Cookie", f"session={session}")
+    try:
+        with urllib.request.urlopen(req) as response:
+            data = response.read().decode()
+            return data
+    except Exception as e:
+        print(f"An error ocurred: {e}")
+        return None
 
 
 def number_of_files(dir_path: str) -> int:
