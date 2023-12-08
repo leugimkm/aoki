@@ -1,3 +1,4 @@
+from .client import AocClient
 from .utils import (
     create_file,
     get_data,
@@ -9,6 +10,7 @@ from .utils import (
 )
 
 __all__ = [
+    "AocClient",
     "create_file",
     "get_data",
     "get_date",

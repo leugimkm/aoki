@@ -2,32 +2,10 @@ import importlib
 import os
 import sys
 from datetime import date
-from textwrap import dedent
-from typing import Any, List, Optional, Tuple, TypeVar, Union
+from typing import Any, List, Tuple, TypeVar, Union
 
 Module = TypeVar("Module")
 Data = List[str]
-DIR: str = "puzzles"
-TEST_DIR: str = "tests"
-MODULE_PATH: str = "{}.day_{:02}"
-BODY: str = dedent("""\
-
-
-def _parse(data):
-    return
-
-
-def part_one(data):
-    data = _parse(data)
-    return
-
-
-def part_two(data):
-    data = _parse(data)
-    return
-
-"""
-)
 
 
 def get_year() -> int:
@@ -42,18 +20,19 @@ def get_date() -> Tuple[int, int]:
     return get_year(), get_day()
 
 
-def get_dirnames(path: Optional[str] = DIR) -> List[Any]:
+def get_dirnames(path: str) -> List[Any]:
     return [dirs for dirs in os.listdir(os.path.join(path))]
 
 
 def get_modules(
         year: str,
         days: int,
-        dirname: Optional[str] = DIR,
+        dirname: str,
+        module_path: str,
     ) -> List[Module]:
     sys.path.append(os.path.join(os.path.dirname(__file__), "..", dirname))
     return [
-        importlib.import_module(MODULE_PATH.format(year, day))
+        importlib.import_module(module_path.format(year, day))
         for day in range(1, int(days)+1)
     ]
 
@@ -63,10 +42,10 @@ def get_data(filename: str) -> Data:
         return f.read().splitlines()
 
 
-def get_test(year: Union[int, str]) -> Tuple[str, str]:
-    return [tuple(s.split(", ")) for s in get_data(f"{TEST_DIR}/{year}.in")]
+def get_test(year: Union[int, str], test_dir: str) -> Tuple[str, str]:
+    return [tuple(s.split(", ")) for s in get_data(f"{test_dir}/{year}.in")]
 
 
-def create_file(filename: str, content: Optional[str] = BODY) -> None:
+def create_file(filename: str, content: str) -> None:
     with open(filename, "w", encoding="utf-8") as f:
         f.write(content)

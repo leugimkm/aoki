@@ -2,9 +2,7 @@ from dataclasses import dataclass
 from typing import Generator, Optional, Tuple, Union
 
 from utils import get_data, get_modules, Module, Data
-
-TEST_FILE: str = "test.cover"
-INPUT_FILE: str = "puzzles/{}/inputs/{:02}.in"
+from config import INPUT_FILE, TEST_FILE, MODULE_PATH, DIR
 
 
 @dataclass
@@ -28,7 +26,7 @@ class Puzzle:
     day: str
 
     def __post_init__(self) -> None:
-        self.solutions = get_modules(self.year, self.day)
+        self.solutions = get_modules(self.year, self.day, DIR, MODULE_PATH)
         self.solution = self.solutions[self.day - 1]
 
     def _execute(self, module: Module, f: str, data: Data) -> Union[str, int]:
