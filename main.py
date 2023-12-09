@@ -1,30 +1,20 @@
 import os
 
-from aoc import (
-    get_date,
-    create_file, 
-    create_file, 
-    AocClient, 
-)
-from aoc.config import (
-    INPUT_FILE,
-    PUZZLE_FILE,
-    BODY, 
-    README_PATH,
-    README_UPDATE,
-    PUZZLE_README,
-)
+from aoc import get_date, create_file, AocClient
+from aoc.config import BODY, load_config
 
 
 def main():
     year, day = get_date()
     client = AocClient()
     data = client.get(year, day)
-    puzzle_path = PUZZLE_FILE.format(year, day)
-    input_path = INPUT_FILE.format(year, day)
-    readme_path = README_PATH.format(year)
-    readme = PUZZLE_README.format(year, day)
-    readme_update = README_UPDATE.format(year, day, day)
+    cfg = load_config(year, day)
+    print(cfg)
+    puzzle_path = cfg["puzzle"]
+    input_path = cfg["input"]
+    readme_path = cfg["readme_path"]
+    readme = cfg["puzzle_readme"]
+    readme_update = cfg["readme_update"]
     if not os.path.exists(puzzle_path):
         create_file(puzzle_path, content=BODY)
         print(f"Dir: {puzzle_path} | Created!")
@@ -35,8 +25,6 @@ def main():
         create_file(readme, content="")
     else:
         print(f"Dir: {puzzle_path} | Already exists!")
-    print(puzzle_path)
-    print(input_path)
 
 
 if __name__ == "__main__":
