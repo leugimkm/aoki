@@ -1,7 +1,7 @@
 from configparser import ConfigParser
 from textwrap import dedent
 
-cfg= ConfigParser()
+cfg = ConfigParser()
 cfg.read("settings.ini")
 
 ROOT_DIR: str = cfg["defaults"]["root"]

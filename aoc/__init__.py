@@ -1,4 +1,5 @@
 from .client import AocClient
+from .creator import FileCreator
 from .utils import (
     create_file,
     get_data,
@@ -11,6 +12,7 @@ from .utils import (
 
 __all__ = [
     "AocClient",
+    "FileCreator",
     "create_file",
     "get_data",
     "get_date",
