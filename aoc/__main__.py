@@ -3,10 +3,10 @@ from solver import PuzzleSolver
 
 from prototools.utils import text_align
 
+
 def main():
     args = parse_args()
     solver = PuzzleSolver(args.year, args.day)
-
     if args.test:
         text_align("Test")
         solver.run_test()
