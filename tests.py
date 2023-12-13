@@ -1,7 +1,7 @@
 import unittest
 
 from aoc import *
-from aoc.config import INPUT_FILE, DIR, MODULE_PATH
+from aoc.config import INPUT_FILE, ROOT_DIR, MODULE_PATH
 
 YEAR, DAY = get_date()
 ANSWERS = get_test(YEAR, test_dir="tests")
@@ -13,7 +13,7 @@ class SolutionTest(unittest.TestCase):
         self.year = YEAR
         self.day = DAY
         self.path = INPUT_FILE
-        self.modules = get_modules(self.year, self.day, DIR, MODULE_PATH)
+        self.modules = get_modules(self.year, self.day, ROOT_DIR, MODULE_PATH)
 
     def test_part_one(self) -> None:
         for i, module in enumerate(self.modules, 1):
