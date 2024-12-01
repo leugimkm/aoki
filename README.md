@@ -1,5 +1,4 @@
 ![maintenance](https://img.shields.io/maintenance/yes/2024)
-![GitHub repo size](https://img.shields.io/github/repo-size/leugimkm/advent_of_code)
 
                  __                 __           ____                  __   
       ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__ 
