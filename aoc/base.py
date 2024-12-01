@@ -54,4 +54,10 @@ def parse_args():
         action="store_true",
         help="Run sample test"
     )
+    parser.add_argument(
+        "-d",
+        "--download",
+        action="store_true",
+        help="Download input",
+    )
     return parser.parse_args()
