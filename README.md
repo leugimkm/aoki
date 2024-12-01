@@ -1,4 +1,4 @@
-![maintenance](https://img.shields.io/maintenance/yes/2023)
+![maintenance](https://img.shields.io/maintenance/yes/2024)
 
                  __                 __           ____                  __   
       ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__ 
@@ -19,18 +19,20 @@ _Advent of Code_ is an annual event where every day from December 1st to 25th, a
 
 Each solution is a standalone script. To run the solution with the provided sample data:
 
-```
-> python aoc -t
+```sh
+python aoc -t
 ```
 
 To run the solution with the downloaded input data:
-```
-> python aoc -r
+
+```sh
+python aoc -r
 ```
 
 To run an specific solution, you need to provide the year and the day, for example:
-```
-> python aoc 2022 4
+
+```sh
+python aoc 2022 4
 ```
 
 ## Table of Content
@@ -44,6 +46,7 @@ To run an specific solution, you need to provide the year and the day, for examp
 - [AOC-2021](puzzles/2021/README.md)
 - [AOC-2022](puzzles/2022/README.md)
 - [AOC-2023](puzzles/2023/README.md)
+- [AOC-2024](puzzles/2024/README.md)
 
 
 ## Contributing
