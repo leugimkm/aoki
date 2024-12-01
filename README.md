@@ -17,13 +17,13 @@ _Advent of Code_ is an annual event where every day from December 1st to 25th, a
 
 ## Running the solutions
 
-Each solution is a standalone script. To run the solution with the provided sample data:
+Each solution is a standalone script. To run the solution with the provided sample data (`test.cover`):
 
 ```sh
 python aoc -t
 ```
 
-To run the solution with the downloaded input data:
+To run the solution with the downloaded input data (`/puzzles/<year>/inputs/<day>.in`):
 
 ```sh
 python aoc -r
@@ -34,6 +34,17 @@ To run an specific solution, you need to provide the year and the day, for examp
 ```sh
 python aoc 2022 4
 ```
+
+## Session cookie
+
+Save your session cookie in an `.env` file:
+
+```sh
+AOC_COOKIE="...your session cookie"
+```
+
+To get your session cookie login on AOC and open browser's developer console and
+navigate to the 'Network tab'. Get any input and look in the request headers.
 
 ## Table of Content
 
