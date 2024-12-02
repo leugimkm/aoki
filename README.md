@@ -15,6 +15,14 @@ Solutions for *Advent of Code* programming puzzles that can be found at [advento
 
 _Advent of Code_ is an annual event where every day from December 1st to 25th, a new programmin puzzle is released. These puzzles ara a fun and challenging way to improve programming skills.
 
+## Start
+
+Run `main.py` to automatically create the necessary files (readmes, Python files) and download the input data for the puzzles:
+
+```sh
+python main.py
+```
+
 ## Running the solutions
 
 Each solution is a standalone script. To run the solution with the provided sample data (`test.cover`):
