@@ -38,7 +38,7 @@ python aoc -t
 ```
 
 To run the solution with the downloaded input data
-(`/puzzles/<year>/inputs/<day>.in`):
+(`puzzles/<year>/inputs/<day>.in`):
 
 ```sh
 python aoc -r
