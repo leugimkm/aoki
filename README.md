@@ -9,15 +9,19 @@
 
 # Advent of Code
 
-Solutions for *Advent of Code* programming puzzles that can be found at [adventofcode.com](https://adventofcode.com)
+Solutions for *Advent of Code* programming puzzles that can be found at
+[adventofcode.com](https://adventofcode.com)
 
 ## About Advent of Code
 
-_Advent of Code_ is an annual event where every day from December 1st to 25th, a new programmin puzzle is released. These puzzles ara a fun and challenging way to improve programming skills.
+_Advent of Code_ is an annual event where every day from December 1st to 25th,
+a new programming puzzle is released. These puzzles ara a fun and challenging way
+to improve programming skills.
 
 ## Start
 
-Run `main.py` to automatically create the necessary files (readmes, Python files) and download the input data for the puzzles:
+Run `main.py` to automatically create the necessary files (readmes, Python files)
+and download the input data for the puzzles:
 
 ```sh
 python main.py
@@ -25,19 +29,23 @@ python main.py
 
 ## Running the solutions
 
-Each solution is a standalone script. To run the solution with the provided sample data (`test.cover`):
+Each solution is a standalone script. To run the solution with the provided
+sample data, create a file called `test.cover` (root directory) and write
+the sample in there, and use the following command:
 
 ```sh
 python aoc -t
 ```
 
-To run the solution with the downloaded input data (`/puzzles/<year>/inputs/<day>.in`):
+To run the solution with the downloaded input data
+(`/puzzles/<year>/inputs/<day>.in`):
 
 ```sh
 python aoc -r
 ```
 
-To run an specific solution, you need to provide the year and the day, for example:
+To run an specific solution, you need to provide the year and the day, for
+example:
 
 ```sh
 python aoc 2022 4
@@ -67,7 +75,7 @@ navigate to the 'Network tab'. Get any input and look in the request headers.
 - [AOC-2023](puzzles/2023/README.md)
 - [AOC-2024](puzzles/2024/README.md)
 
-
 ## Contributing
 
-Contributions are welcome! If you have a different solution or a more efficient approach to any of the puzzles, feel free to make a pull request.
+Contributions are welcome! If you have a different solution or a more efficient
+approach to any of the puzzles, feel free to make a pull request.
