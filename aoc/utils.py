@@ -43,7 +43,7 @@ def get_data(filename: str) -> Data:
 
 
 def get_test(year: Union[int, str], test_dir: str) -> Tuple[str, str]:
-    return [tuple(s.split(", ")) for s in get_data(f"{test_dir}/{year}.in")]
+    return [tuple(s.split(" | ")) for s in get_data(f"{test_dir}/{year}.in")]
 
 
 def create_file(filename: str, content: str, mode="w") -> None:
