@@ -2,10 +2,8 @@ import importlib
 import os
 import sys
 from datetime import date
-from typing import Any, List, Tuple, TypeVar, Union
-
-Module = TypeVar("Module")
-Data = List[str]
+from types import ModuleType
+from typing import Any, List, Tuple, Union
 
 
 def get_year() -> int:
@@ -25,24 +23,24 @@ def get_dirnames(path: str) -> List[Any]:
 
 
 def get_modules(
-        year: str,
-        days: int,
-        dirname: str,
-        module_path: str,
-    ) -> List[Module]:
+    year: str,
+    days: int,
+    dirname: str,
+    module_path: str,
+) -> List[ModuleType]:
     sys.path.append(os.path.join(os.path.dirname(__file__), "..", dirname))
     return [
         importlib.import_module(module_path.format(year, day))
-        for day in range(1, int(days)+1)
+        for day in range(1, int(days) + 1)
     ]
 
 
-def get_data(filename: str) -> Data:
+def get_data(filename: str) -> List[str]:
     with open(filename) as f:
         return f.read().splitlines()
 
 
-def get_test(year: Union[int, str], test_dir: str) -> Tuple[str, str]:
+def get_test(year: Union[int, str], test_dir: str) -> list[tuple[str, ...]]:
     return [tuple(s.split(" | ")) for s in get_data(f"{test_dir}/{year}.in")]
 
 

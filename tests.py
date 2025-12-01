@@ -1,29 +1,28 @@
 import unittest
 
-from aoc import *
-from aoc.config import INPUT_FILE, ROOT_DIR, MODULE_PATH
+from aoc import get_data, get_date, get_modules, get_test
+from aoc.config import INPUT_FILE, MODULE_PATH, ROOT_DIR
 
 YEAR, DAY = get_date()
 ANSWERS = get_test(YEAR, test_dir="tests")
 
 
 class SolutionTest(unittest.TestCase):
-
     def setUp(self) -> None:
         self.year = YEAR
         self.day = DAY
         self.path = INPUT_FILE
-        self.modules = get_modules(self.year, self.day, ROOT_DIR, MODULE_PATH)
+        self.modules = get_modules(str(self.year), self.day, ROOT_DIR, MODULE_PATH)
 
     def test_part_one(self) -> None:
         for i, module in enumerate(self.modules, 1):
             data = get_data(self.path.format(self.year, i))
-            self.assertEqual(str(module.part_one(data)), ANSWERS[i-1][0])
+            self.assertEqual(str(module.part_one(data)), ANSWERS[i - 1][0])
 
     def test_part_two(self) -> None:
         for i, module in enumerate(self.modules, 1):
             data = get_data(self.path.format(self.year, i))
-            self.assertEqual(str(module.part_two(data)), ANSWERS[i-1][1])
+            self.assertEqual(str(module.part_two(data)), ANSWERS[i - 1][1])
 
 
 if __name__ == "__main__":

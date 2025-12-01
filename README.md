@@ -1,11 +1,11 @@
 ![maintenance](https://img.shields.io/maintenance/yes/2024)
 
-                 __                 __           ____                  __   
-      ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__ 
+                 __                 __           ____                  __
+      ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__
      / __ `/ __  / | / / _ \/ __ \/ __/  / __ \/ /_   / ___/ __ \/ __  / _ \
     / /_/ / /_/ /| |/ /  __/ / / / /_   / /_/ / __/  / /__/ /_/ / /_/ /  __/
-    \__,_/\__,_/ |___/\___/_/ /_/\__/   \____/_/     \___/\____/\__,_/\___/ 
-                                                                        
+    \__,_/\__,_/ |___/\___/_/ /_/\__/   \____/_/     \___/\____/\__,_/\___/
+
 
 # Advent of Code
 
@@ -74,6 +74,7 @@ navigate to the 'Network tab'. Get any input and look in the request headers.
 - [AOC-2022](puzzles/2022/README.md)
 - [AOC-2023](puzzles/2023/README.md)
 - [AOC-2024](puzzles/2024/README.md)
+- [AOC-2025](puzzles/2025/README.md)
 
 ## Contributing
 

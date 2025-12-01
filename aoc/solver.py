@@ -4,10 +4,9 @@ from models import Data, Puzzle
 
 
 class PuzzleSolver:
-
     def __init__(self, year: int, day: int) -> None:
-        self.puzzle = Puzzle(year, day)
-        self.data = Data(year, day)
+        self.puzzle = Puzzle(str(year), day)
+        self.data = Data(str(year), day)
         self.year = year
         self.day = day
 
@@ -23,12 +22,7 @@ class PuzzleSolver:
         for (a, b), day in self.puzzle.run_all(self.data):
             self._show(a, b, day)
 
-    def _show(
-        self,
-        one: Union[str, int],
-        two: Union[str, int],
-        day: int
-    ) -> None:
+    def _show(self, one: Union[str, int], two: Union[str, int], day: int) -> None:
         print(f"--- AOC {self.year} ... Day {day:02} ---")
         print(f"Part one: {one}")
         print(f"Part two: {two}")

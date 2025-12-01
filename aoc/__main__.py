@@ -1,9 +1,8 @@
 from base import parse_args
-from solver import PuzzleSolver
 from client import AocClient
-from utils import create_file
-
 from prototools.utils import text_align
+from solver import PuzzleSolver
+from utils import create_file
 
 
 def main():
@@ -17,9 +16,12 @@ def main():
         solver.run_all()
     elif args.download:
         aoc = AocClient()
+        content = aoc.get(args.year, args.day)
+        if content is None:
+            raise ValueError("Failed to download puzzle input.")
         create_file(
             f"puzzles/{args.year}/inputs/{args.day:02d}.in",
-            content=aoc.get(args.year, args.day),
+            content=content,
         )
     else:
         text_align("Puzzle input")

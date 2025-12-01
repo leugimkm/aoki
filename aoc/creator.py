@@ -1,10 +1,10 @@
 import os
 from dataclasses import dataclass
 
-from .config import load_config, BODY
-from .utils import create_file
-
 from prototools.utils import text_align
+
+from .config import BODY, load_config
+from .utils import create_file
 
 
 @dataclass
@@ -14,7 +14,9 @@ class FileCreator:
     data: str
 
     def __post_init__(self) -> None:
-        self.cfg = load_config(self.year, self.day)
+        year = int(self.year)
+        day = int(self.day)
+        self.cfg = load_config(year, day)
         self.puzzle_path = self.cfg["puzzle"]
         self.input_path = self.cfg["input"]
         self.readme_path = self.cfg["readme_path"]
@@ -31,8 +33,8 @@ class FileCreator:
         create_file(self.puzzle_path, content=BODY)
         text_align(f"Directory: {self.puzzle_path} has been created!")
         create_file(self.input_path, content=self.data)
-        text_align(f"Puzzle input has been downloaded!")
+        text_align("Puzzle input has been downloaded!")
         create_file(self.readme_path, self.readme_update, mode="a")
-        text_align(f"Readme has been updated!")
+        text_align("Readme has been updated!")
         create_file(self.readme, content="")
-        text_align(f"Puzzle readme has been created!")
+        text_align("Puzzle readme has been created!")

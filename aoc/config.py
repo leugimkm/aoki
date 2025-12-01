@@ -33,8 +33,7 @@ def part_two(data):
     data = _parse(data)
     return
 
-"""
-)
+""")
 
 
 def load_config(year: int, day: int):
@@ -43,5 +42,5 @@ def load_config(year: int, day: int):
         "puzzle": PUZZLE_FILE.format(year, day),
         "puzzle_readme": PUZZLE_README.format(year, day),
         "readme_path": README_PATH.format(year),
-        "readme_update": README_UPDATE.format(day, day, day)
+        "readme_update": README_UPDATE.format(day, day, day),
     }

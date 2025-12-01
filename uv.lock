@@ -1,0 +1,36 @@
+version = 1
+revision = 3
+requires-python = ">=3.13"
+
+[[package]]
+name = "advent-of-code"
+version = "0.1.1"
+source = { virtual = "." }
+dependencies = [
+    { name = "prototools" },
+    { name = "python-dotenv" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "prototools", specifier = "==0.1.32.8" },
+    { name = "python-dotenv", specifier = "==0.21.1" },
+]
+
+[[package]]
+name = "prototools"
+version = "0.1.32.8"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/0d/ee7fbcd335a2dd1ddafdad4b43c9ca6ceb60d826b00375a2e1301fbdb192/prototools-0.1.32.8.tar.gz", hash = "sha256:065d90b7824b0579c3c7d5a843d6c5b3491871a16bd48c92c43fb4e6882c19ca", size = 64501, upload-time = "2024-08-26T18:56:57.444Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ad/da/7d2ccfaf7beff87ee96279852d1440683dba57a399cc42d6742497fa0980/prototools-0.1.32.8-py3-none-any.whl", hash = "sha256:7ff3b2091a0b610fc31c7c367daebe22d386bd1ad7a11bac0af71e65883c2f85", size = 64043, upload-time = "2024-08-26T18:56:53.446Z" },
+]
+
+[[package]]
+name = "python-dotenv"
+version = "0.21.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f5/d7/d548e0d5a68b328a8d69af833a861be415a17cb15ce3d8f0cd850073d2e1/python-dotenv-0.21.1.tar.gz", hash = "sha256:1c93de8f636cde3ce377292818d0e440b6e45a82f215c3744979151fa8151c49", size = 35930, upload-time = "2023-01-21T10:22:47.277Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/64/62/f19d1e9023aacb47241de3ab5a5d5fedf32c78a71a9e365bb2153378c141/python_dotenv-0.21.1-py3-none-any.whl", hash = "sha256:41e12e0318bebc859fcc4d97d4db8d20ad21721a6aa5047dd59f090391cb549a", size = 19284, upload-time = "2023-01-21T10:22:45.958Z" },
+]

@@ -3,32 +3,34 @@ import time
 import urllib.request
 from collections import deque
 from dataclasses import dataclass, field
+from typing import Deque, Optional
 
-from dotenv import load_dotenv, find_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 
 @dataclass
 class AocClient:
     url: str = "https://adventofcode.com/{}/day/{}/input"
     _limit: int = 3
-    req_t: float = field(default_factory=deque, init=False)
+    req_t: Deque[float] = field(default_factory=lambda: deque(), init=False)
     session_cookie: str = field(init=False)
 
     def __post_init__(self):
         _ = load_dotenv(find_dotenv())
-        self.session_cookie = os.getenv("AOC_COOKIE")
+        cookie = os.getenv("AOC_COOKIE")
+        self.session_cookie = cookie if cookie is not None else ""
 
     def _limiter(self) -> None:
         self.req_t.append(time.time())
         while len(self.req_t) > self._limit:
             self.req_t.popleft()
         if (
-            len(self.req_t) == self._limit and
-            self.req_t[-1] - self.req_t[0] < self._limit
+            len(self.req_t) == self._limit
+            and self.req_t[-1] - self.req_t[0] < self._limit
         ):
             time.sleep(self._limit - (self.req_t[-1] - self.req_t[0]))
 
-    def get(self, year: int, day: int) -> str:
+    def get(self, year: int, day: int) -> Optional[str]:
         self._limiter()
         req = urllib.request.Request(self.url.format(year, day))
         req.add_header("Cookie", f"session={self.session_cookie}")
