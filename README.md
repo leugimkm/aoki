@@ -1,4 +1,4 @@
-![maintenance](https://img.shields.io/maintenance/yes/2024)
+![maintenance](https://img.shields.io/maintenance/yes/2025)
 
                  __                 __           ____                  __
       ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__
