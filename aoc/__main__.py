@@ -2,14 +2,14 @@ from base import parse_args
 from client import AocClient
 from prototools.utils import text_align
 from solver import PuzzleSolver
-from utils import create_file
+from utils import create_file, get_console_width
 
 
 def main():
     args = parse_args()
     solver = PuzzleSolver(args.year, args.day)
     if args.test:
-        text_align("Test")
+        text_align("Test", width=get_console_width())
         solver.run_test()
     elif args.all:
         text_align(f"All from {args.year}")
@@ -24,7 +24,7 @@ def main():
             content=content,
         )
     else:
-        text_align("Puzzle input")
+        text_align("Puzzle input", width=get_console_width())
         solver.run()
 
 

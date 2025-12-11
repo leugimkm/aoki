@@ -1,9 +1,14 @@
 import importlib
 import os
+import shutil
 import sys
 from datetime import date
 from types import ModuleType
 from typing import Any, List, Tuple, Union
+
+
+def get_console_width():
+    return shutil.get_terminal_size().columns
 
 
 def get_year() -> int:
