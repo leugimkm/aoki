@@ -18,8 +18,6 @@ README_UPDATE: str = "\
 - [Day {:02}: ](readmes/{:02}.md) ([view solution](day_{:02}.py))\
 "
 BODY: str = dedent("""\
-
-
 def _parse(data):
     return
 
@@ -32,7 +30,6 @@ def part_one(data):
 def part_two(data):
     data = _parse(data)
     return
-
 """)
 
 
