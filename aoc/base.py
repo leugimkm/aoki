@@ -27,8 +27,7 @@ def parse_args():
         choices=YEARS,
         help=f"2015-{YEARS[-1]} (default: %(default)s)",
     )
-    actions = parser.add_mutually_exclusive_group()
-    actions.add_argument(
+    parser.add_argument(
         "day",
         nargs="?",
         type=int,
@@ -36,6 +35,7 @@ def parse_args():
         choices=DAYS,
         help="1-25 (default: %(default)s)",
     )
+    actions = parser.add_mutually_exclusive_group()
     actions.add_argument(
         "-r",
         "--run",
