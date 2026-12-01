@@ -1,5 +1,3 @@
-from typing import Union
-
 from models import Data, Puzzle
 
 
@@ -22,7 +20,7 @@ class PuzzleSolver:
         for (a, b), day in self.puzzle.run_all(self.data):
             self._show(a, b, day)
 
-    def _show(self, one: Union[str, int], two: Union[str, int], day: int) -> None:
+    def _show(self, one: str | int, two: str | int, day: int) -> None:
         print(f"--- AOC {self.year} ... Day {day:02} ---")
         print(f"Part one: {one}")
         print(f"Part two: {two}")

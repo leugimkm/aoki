@@ -8,25 +8,16 @@ YEARS = range(2015, get_year() + 1)
 
 
 def parse_args():
-    """Function to parse arguments."""
+    """Parse command-line arguments."""
     parser = ArgumentParser(
         prog="aoc",
         formatter_class=RawDescriptionHelpFormatter,
         description=textwrap.dedent("""\
             Advent of Code
             --------------
-                A simple tool to run solutions of Advent of Code problems.
-        """
-        ),
+                A simple CLI tool to manage and run Advent of Code solutions.
+        """),
         epilog="",
-    )
-    parser.add_argument(
-        "day",
-        nargs="?",
-        type=int,
-        default=get_day(),
-        choices=DAYS,
-        help="1-25 (default: %(default)s)",
     )
     parser.add_argument(
         "year",
@@ -36,28 +27,37 @@ def parse_args():
         choices=YEARS,
         help=f"2015-{YEARS[-1]} (default: %(default)s)",
     )
-    parser.add_argument(
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument(
+        "day",
+        nargs="?",
+        type=int,
+        default=get_day(),
+        choices=DAYS,
+        help="1-25 (default: %(default)s)",
+    )
+    actions.add_argument(
         "-r",
         "--run",
         action="store_true",
-        help="Run current solution for this day"
+        help="Run the solution using downloaded input",
     )
-    parser.add_argument(
+    actions.add_argument(
         "-a",
         "--all",
         action="store_true",
-        help="Run all solutions"
+        help="Run all available solutions",
     )
-    parser.add_argument(
+    actions.add_argument(
         "-t",
         "--test",
         action="store_true",
-        help="Run sample test"
+        help="Run the solution using sample data",
     )
-    parser.add_argument(
+    actions.add_argument(
         "-d",
         "--download",
         action="store_true",
-        help="Download input",
+        help="Download puzzle input",
     )
     return parser.parse_args()
