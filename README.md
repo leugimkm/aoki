@@ -1,23 +1,20 @@
 ![maintenance](https://img.shields.io/maintenance/yes/2026)
+![License](https://img.shields.io/badge/license-MIT-green)
+![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
-                 __                 __           ____                  __
-      ____ _____/ /   _____  ____  / /_   ____  / __/  _________  ____/ /__
-     / __ `/ __  / | / / _ \/ __ \/ __/  / __ \/ /_   / ___/ __ \/ __  / _ \
-    / /_/ / /_/ /| |/ /  __/ / / / /_   / /_/ / __/  / /__/ /_/ / /_/ /  __/
-    \__,_/\__,_/ |___/\___/_/ /_/\__/   \____/_/     \___/\____/\__,_/\___/
+    ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀▀
+    ▒▒▒▒ ▄▄▒▒▒▒ ▒▒▒▒   ▒▒▒▒ ▒▒▒▒    
+    ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓    
+    ████   ████ ▀███▄▄▄███▀ ▀███▄▄▄▄
 
-# Advent of Code
-
-Solutions for _Advent of Code_ programming puzzles that can be found at
-[adventofcode.com](https://adventofcode.com)
-
-## About Advent of Code
-
-_Advent of Code_ is an annual event created by Eric Wastl. From December 1st to 25th,
-a new programming puzzle is released every day.
-
+Solutions and automation tooling for [Advent of Code](https://adventofcode.com),
+an annual programming event featuring daily challenges throughout December.
 The challenges cover a variety of topics, including algorithms, data structures,
 mathematics, problem-solving, and programming concepts.
+
+This repository contains solutions organized by year and day, along with a
+lightweight CLI (`aoc`) to automate puzzle initialization, download inputs, run solutions,
+and verify outputs with automated tests.
 
 ## Getting Started
 
@@ -25,9 +22,9 @@ mathematics, problem-solving, and programming concepts.
 
 Before getting started, make sure you have:
 
-- Python installed (compatible with the version specified in `pyproject.toml`).
-- **uv** installed.
-- An **Advent of Code** account
+- **Python** installed (compatible with the version specified in `pyproject.toml`).
+- **[uv](https://docs.astral.sh/uv/)** installed.
+- An **Advent of Code** account.
 
 ### Clone the repository
 
@@ -46,14 +43,14 @@ uv sync
 
 ### Configure your session cookie
 
-To download your personalized puzzles inputs, you need to configure your
+To download your personalized puzzle inputs, you need to configure your
 _Advent of Code_ session cookie:
 
 - Log in to **Advent of Code**.
 - Open your browser's Developer Tools.
 - Navigate to the **Application** (or **Storage**) tab.
 - Find **Cookies** and select `https://adventofcode.com`.
-- Copy the value of the session cookie.
+- Copy the value of the `session` cookie.
 
 Create a `.env` file in the repository root:
 
@@ -64,35 +61,76 @@ AOC_COOKIE="...your session cookie"
 > [!IMPORTANT]
 > Keep your session cookie private. Do not commit your `.env` file or share your cookie with anyone.
 
+### Configuration
+
+Paths and file names are defined in `settings.ini` and loaded by `aoc/config.py`.
+
+Default configuration:
+
+```ini
+[defaults]
+root =  puzzles
+inputs = /inputs
+readmes = /readmes
+
+[files]
+test_file = test.cover
+readme = /README.md
+
+[paths]
+test = tests
+```
+
+You can customize these values to adapt the directory structure and file names
+to your preferences.
+
 ## Usage
 
 ### Initialize a puzzle
 
-Run the main script to initialize the project:
+Run the main script to initialize puzzle files and directories:
 
 ```sh
 uv run main.py
 ```
 
 > [!NOTE]
-> The initialization process automatically: creates the necessary directories
-> for each puzzle, downloads your personalized puzzle input, generates an
-> individual README for the puzzle, and updates the corresponding yearly README.
+> The initialization process creates the puzzle files (`day_<DD>.py`),
+> downloads your input to `puzzles/<year>/inputs/<DD>.in`,
+> generates `puzzles/<year>/readmes/<DD>.md`,
+> and updates `puzzles/<year>/README.md`.
 >
 > Existing puzzle directories are not overwritten.
 
+Each generated puzzle module starts with:
+
+```py
+def _parse(data):
+    return
+
+
+def part_one(data):
+    data = _parse(data)
+    return
+
+
+def part_two(data):
+    data = _parse(data)
+    return
+```
+
 ### Run solutions
 
-### Run using sample data
+#### Run using sample data
 
-Create a `test.cover` file in the repository root containing the sample input,
-then execute:
+Create a `test.cover` file (configured via `files.test_file` in `settings.ini`)
+in the repository root containing the sample input, then execute:
 
 ```sh
 uv run aoc -t
 ```
 
-### Run using downloaded input
+#### Run using downloaded input
 
 Execute the solution with the corresponding input file:
 
@@ -100,11 +138,7 @@ Execute the solution with the corresponding input file:
 uv run aoc -r
 ```
 
-> [!NOTE]
-> Input files are store in: `puzzles/<year>/inputs/<day>.in`.
-
-
-### Run a specific puzzle
+#### Run a specific puzzle
 
 Pass the year and day as arguments:
 
@@ -114,37 +148,79 @@ uv run aoc 2024 4
 
 This executes the solution for December 4th, 2024.
 
+#### Run automated tests
+
+Expected answers for each year are stored in `tests/<year>.in`.
+
+Run the test script to validate puzzle solutions against their expected answers:
+
+```sh
+uv run test.py
+```
+
+This allows you to verify both `part_one` and `part_two` across multiple puzzles.
+
+## Command reference
+
+|                   Command | Description                            |
+| ------------------------: | :------------------------------------- |
+|          `uv run main.py` | Initialize puzzles and download inputs |
+|           `uv run aoc -t` | Run using sample data                  |
+|           `uv run aoc -r` | Run using downloaded input             |
+|           `uv run aoc -d` | Download puzzle input                  |
+|           `uv run aoc -a` | Run all available solutions            |
+| `uv run aoc <year> <day>` | Run a specific puzzle                  |
+|          `uv run test.py` | Run automated tests                    |
+
 ## Project Structure
 
-    .
-    ├── aoc/
-    │   ├── __init__.py
-    │   ├── __main__.py
-    │   ├── base.py
-    │   ├── client.py
-    │   ├── config.py
-    │   ├── creator.py
-    │   ├── models.py
-    │   ├── solver.py
-    │   └── utils.py
-    ├── LICENSE
-    ├── main.py
-    ├── puzzles/
-    │   ├── 2015/
-    │   ├── ...
-    │   └── 2026/
-    ├── pyproject.toml
-    ├── README.md
-    ├── requirements.txt
-    ├── settings.ini
-    ├── tests/
-    │   ├── 2015.in
-    │   ├── ...
-    │   └── 2026.in
-    ├── tests.py
-    └── uv.lock
+```text
+.
+├── .gitignore
+├── aoc/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── base.py
+│   ├── client.py
+│   ├── config.py
+│   ├── creator.py
+│   ├── models.py
+│   ├── solver.py
+│   └── utils.py
+├── LICENSE
+├── main.py
+├── puzzles/
+│   ├── 2015/
+│   │   ├── day_01.py
+│   │   ├── ...
+│   │   ├── day_25.py
+│   │   ├── inputs/
+│   │   │   ├── 01.in
+│   │   │   ├── ...
+│   │   │   └── 25.in
+│   │   ├── README.md
+│   │   └── readmes/
+│   │       ├── 01.md
+│   │       ├── ...
+│   │       └── 25.md
+│   ├── ...
+│   └── 2026/
+├── pyproject.toml
+├── README.md
+├── settings.ini
+├── tests/
+│   ├── 2015.in
+│   ├── ...
+│   └── 2026.in
+├── test.py
+└── uv.lock
+```
 
-## Table of Content
+> [!NOTE]
+> The structure above is illustrative. Actual files and directories depend on
+> the available puzzles and project configuration.
+
+## Table of Contents
 
 Explore the solutions organized by year:
 
@@ -164,4 +240,15 @@ Explore the solutions organized by year:
 ## Contributing
 
 Contributions are welcome! If you have a different solution or a more efficient
-approach to any of the puzzles, feel free to make a pull request.
+approach to any of the puzzles, feel free to contribute.
+
+To submit a contribution:
+
+- Fork this repository.
+- Create a branch for your changes.
+- Implement your solution or improvement.
+- Submit a pull request describing your approach.
+
+## License
+
+This project is licensed under the terms of the [MIT License](LICENSE).
