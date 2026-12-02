@@ -70,15 +70,15 @@ Default configuration:
 ```ini
 [defaults]
 root =  puzzles
-inputs = /inputs
-readmes = /readmes
+inputs = inputs
+readmes = readmes
 
 [files]
 test_file = test.cover
-readme = /README.md
+readme = README.md
 
 [paths]
-test = tests
+test = puzzles/tests
 ```
 
 You can customize these values to adapt the directory structure and file names
@@ -150,7 +150,7 @@ This executes the solution for December 4th, 2024.
 
 #### Run automated tests
 
-Expected answers for each year are stored in `tests/<year>.in`.
+Expected answers for each year are stored in `puzzles/tests/<year>.in`.
 
 Run the test script to validate puzzle solutions against their expected answers:
 
@@ -204,14 +204,14 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   │       ├── ...
 │   │       └── 25.md
 │   ├── ...
-│   └── 2026/
+│   ├── 2026/
+│   └── tests/
+│       ├── 2015.in
+│       ├── ...
+│       └── 2026.in
 ├── pyproject.toml
 ├── README.md
 ├── settings.ini
-├── tests/
-│   ├── 2015.in
-│   ├── ...
-│   └── 2026.in
 ├── test.py
 └── uv.lock
 ```

@@ -32,7 +32,7 @@ def get_modules(
 ) -> list[ModuleType]:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / dirname))
     return [
-        importlib.import_module(module_path.format(year, day))
+        importlib.import_module(module_path.format(year=year, day=day))
         for day in range(1, days + 1)
     ]
 

@@ -7,12 +7,12 @@ cfg = ConfigParser()
 cfg.read("settings.ini")
 
 ROOT_DIR = Path(cfg["defaults"]["root"])
-INPUT_DIR = cfg["defaults"]["inputs"].strip("/")
-READMES_DIR = cfg["defaults"]["readmes"].strip("/")
+INPUT_DIR = cfg["defaults"]["inputs"]
+READMES_DIR = cfg["defaults"]["readmes"]
 TEST_DIR = Path(cfg["paths"]["test"])
 
 TEST_FILE = cfg["files"]["test_file"]
-README_FILE = cfg["files"]["readme"].strip("/")
+README_FILE = cfg["files"]["readme"]
 
 INPUT_FILE = ROOT_DIR / "{year}" / INPUT_DIR / "{day:02}.in"
 PUZZLE_FILE = ROOT_DIR / "{year}" / "day_{day:02}.py"
