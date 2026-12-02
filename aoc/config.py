@@ -7,6 +7,8 @@ cfg = ConfigParser()
 cfg.read("settings.ini")
 
 ROOT_DIR = Path(cfg["defaults"]["root"])
+DATA_DIR = Path(cfg["defaults"]["data"])
+
 INPUT_DIR = cfg["defaults"]["inputs"]
 READMES_DIR = cfg["defaults"]["readmes"]
 TEST_DIR = Path(cfg["paths"]["test"])
