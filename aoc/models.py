@@ -12,10 +12,10 @@ class Data:
     dd: int
 
     def input(self) -> list[str]:
-        return get_data(INPUT_FILE.format(self.yy, self.dd))
+        return get_data(str(INPUT_FILE).format(year=self.yy, day=self.dd))
 
     def day(self, day: int) -> list[str]:
-        return get_data(INPUT_FILE.format(self.yy, day))
+        return get_data(str(INPUT_FILE).format(year=self.yy, day=day))
 
     def test(self) -> list[str]:
         return get_data(TEST_FILE)
@@ -27,7 +27,7 @@ class Puzzle:
     day: int
 
     def __post_init__(self) -> None:
-        self.solutions = get_modules(self.year, self.day, ROOT_DIR, MODULE_PATH)
+        self.solutions = get_modules(self.year, self.day, str(ROOT_DIR), MODULE_PATH)
         self.solution = self.solutions[self.day - 1]
 
     def _execute(self, module: ModuleType, f: str, data: list[str]) -> str | int:
