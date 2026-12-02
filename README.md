@@ -70,6 +70,7 @@ Default configuration:
 ```ini
 [defaults]
 root =  puzzles
+data = data
 inputs = inputs
 readmes = readmes
 
