@@ -41,8 +41,8 @@ def get_data(filename: str | Path) -> list[str]:
     return Path(filename).read_text(encoding="utf-8").splitlines()
 
 
-def get_test(year: int | str, test_dir: str | Path) -> list[tuple[str, ...]]:
-    return [tuple(s.split(" | ")) for s in get_data(Path(test_dir) / f"{year}.in")]
+def get_test(year: int | str, dirname: str | Path) -> list[tuple[str, ...]]:
+    return [tuple(s.split(" | ")) for s in get_data(Path(dirname) / f"{year}.in")]
 
 
 def create_file(filename: str | Path, content: str = "", mode="w") -> None:
