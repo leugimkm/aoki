@@ -11,8 +11,8 @@ class SolutionTest(unittest.TestCase):
     def setUp(self) -> None:
         self.year = YEAR
         self.day = DAY
-        self.path = INPUT_FILE
-        self.modules = get_modules(str(self.year), self.day, ROOT_DIR, MODULE_PATH)
+        self.path = str(INPUT_FILE)
+        self.modules = get_modules(str(self.year), self.day, str(ROOT_DIR), MODULE_PATH)
 
     def test_part_one(self) -> None:
         for i, module in enumerate(self.modules, 1):
