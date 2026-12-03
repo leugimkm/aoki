@@ -73,6 +73,13 @@ root =  puzzles
 data = data
 inputs = inputs
 readmes = readmes
+user_agent = github.com/leugimkm/aoc
+
+[client]
+rate_limit = 3
+retries = 3
+timeout = 15.0
+backoff = 1.0
 
 [files]
 test_file = test.cover
@@ -80,6 +87,12 @@ readme = README.md
 
 [paths]
 test = puzzles/tests
+
+[cli]
+classic_start_year = 2015
+classic_max_day =25
+modern_start_year = 2025
+modern_max_day = 12
 ```
 
 You can customize these values to adapt the directory structure and file names
@@ -179,18 +192,7 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 ```text
 .
 ├── .gitignore
-├── aoc/
-│   ├── __init__.py
-│   ├── __main__.py
-│   ├── base.py
-│   ├── client.py
-│   ├── config.py
-│   ├── creator.py
-│   ├── models.py
-│   ├── solver.py
-│   ├── test.py
-│   └── utils.py
-├── data
+├── data/
 │   ├── 2015/
 │   │   ├── inputs/
 │   │   │   ├── 01.in
@@ -210,8 +212,6 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │           ├── 01.md
 │           ├── ...
 │           └── 25.md
-├── LICENSE
-├── main.py
 ├── puzzles/
 │   ├── 2015/
 │   │   ├── day_01.py
@@ -224,6 +224,21 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │       ├── 2015.in
 │       ├── ...
 │       └── 2026.in
+├── src/
+│   └── aoc/
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── base.py
+│       ├── client.py
+│       ├── config.py
+│       ├── creator.py
+│       ├── models.py
+│       ├── solver.py
+│       ├── test.py
+│       ├── utils.py
+│       └── workflow.py
+├── LICENSE
+├── main.py
 ├── pyproject.toml
 ├── README.md
 ├── settings.ini

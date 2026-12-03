@@ -20,11 +20,11 @@ def get_date() -> tuple[int, int]:
 
 
 def get_year() -> int:
-    return date.today().year
+    return get_date()[0]
 
 
 def get_day() -> int:
-    return date.today().day
+    return get_date()[1]
 
 
 def get_dirnames(path: str | Path) -> list[str]:
@@ -40,15 +40,19 @@ def get_test(year: int | str, dirname: str | Path) -> list[tuple[str, ...]]:
 
 
 def get_modules(
-    year: str | int, days: int, dirname: str, module_path: str
+    year: str | int, days: int, dirname: str | Path, module_path: str
 ) -> list[ModuleType]:
-    root = str(Path(__file__).resolve().parent.parent / dirname)
+    base_dir = Path(__file__).resolve().parents[2] / dirname
+    root = str(base_dir)
     if root not in sys.path:
         sys.path.insert(0, root)
-    return [
-        importlib.import_module(module_path.format(year=year, day=day))
-        for day in range(1, days + 1)
-    ]
+    modules: list[ModuleType] = []
+    for day in range(1, days + 1):
+        module_file = base_dir / str(year) / f"day_{day:02}.py"
+        if not module_file.exists():
+            continue
+        modules.append(importlib.import_module(module_path.format(year=year, day=day)))
+    return modules
 
 
 def create_file(filename: str | Path, content: str = "", mode="w") -> None:
@@ -58,7 +62,7 @@ def create_file(filename: str | Path, content: str = "", mode="w") -> None:
         f.write(content)
 
 
-def extract_day_and_title(soup: BeautifulSoup) -> tuple[str, str]:
+def _extract_day_and_title(soup: BeautifulSoup) -> tuple[str, str]:
     h2 = soup.find("h2")
     if not h2:
         return "", ""
@@ -71,9 +75,9 @@ def extract_day_and_title(soup: BeautifulSoup) -> tuple[str, str]:
 
 def parse(html: str) -> tuple[str, str]:
     soup = BeautifulSoup(html, "html.parser")
-    day, title = extract_day_and_title(soup)
+    day, title = _extract_day_and_title(soup)
     heading = f"# {day}: {title}" if day and title else f"# {title}" if title else ""
-    parts = []
+    parts: list[str] = []
     for i, article in enumerate(soup.find_all("article", class_="day-desc")):
         article_html = re.sub(
             r"<h2[^>]*>---\s*(.+?)\s*---</h2>", r"<h2>\1</h2>", str(article)
