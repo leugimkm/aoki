@@ -163,16 +163,16 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 ## Command reference
 
-|                   Command | Description                             |
-| ------------------------: | :-------------------------------------- |
-|           `uv run aoc -n` | Initialize puzzles and download inputs  |
-|           `uv run aoc -u` | Update or regenerate puzzle README file |
-|           `uv run aoc -t` | Run using sample data                   |
-|           `uv run aoc -r` | Run using downloaded input              |
-|           `uv run aoc -d` | Download puzzle input                   |
-|           `uv run aoc -a` | Run all available solutions             |
-|           `uv run aoc -s` | Run test suite                          |
-| `uv run aoc <year> <day>` | Run a specific puzzle                   |
+|                Command | Description                             |
+| ---------------------: | :-------------------------------------- |
+|        `uv run aoc -n` | Initialize puzzles and download inputs  |
+|        `uv run aoc -u` | Update or regenerate puzzle README file |
+|        `uv run aoc -t` | Run using sample data                   |
+|        `uv run aoc -r` | Run using downloaded input              |
+|        `uv run aoc -d` | Download puzzle input                   |
+|        `uv run aoc -a` | Run all available solutions             |
+|        `uv run aoc -s` | Run test suite                          |
+| `uv run aoc <yy> <dd>` | Run a specific puzzle (year and day)    |
 
 ## Project Structure
 
@@ -188,7 +188,28 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   ├── creator.py
 │   ├── models.py
 │   ├── solver.py
+│   ├── test.py
 │   └── utils.py
+├── data
+│   ├── 2015/
+│   │   ├── inputs/
+│   │   │   ├── 01.in
+│   │   │   ├── ...
+│   │   │   └── 25.in
+│   │   └── readmes/
+│   │       ├── 01.md
+│   │       ├── ...
+│   │       └── 25.md
+│   ├── ...
+│   └── 2026/
+│       ├── inputs/
+│       │   ├── 01.in
+│       │   ├── ...
+│       │   └── 25.in
+│       └── readmes/
+│           ├── 01.md
+│           ├── ...
+│           └── 25.md
 ├── LICENSE
 ├── main.py
 ├── puzzles/
@@ -196,15 +217,7 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   │   ├── day_01.py
 │   │   ├── ...
 │   │   ├── day_25.py
-│   │   ├── inputs/
-│   │   │   ├── 01.in
-│   │   │   ├── ...
-│   │   │   └── 25.in
-│   │   ├── README.md
-│   │   └── readmes/
-│   │       ├── 01.md
-│   │       ├── ...
-│   │       └── 25.md
+│   │   └── README.md
 │   ├── ...
 │   ├── 2026/
 │   └── tests/
@@ -214,7 +227,8 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 ├── pyproject.toml
 ├── README.md
 ├── settings.ini
-├── test.py
+├── test.cover
+├── tests/
 └── uv.lock
 ```
 
