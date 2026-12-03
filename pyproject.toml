@@ -11,3 +11,12 @@ dependencies = [
     "sympy>=1.14.0",
     "z3-solver>=4.15.4.0",
 ]
+
+[dependency-groups]
+dev = [
+    "beautifulsoup4>=4.15.0",
+    "markdownify>=1.2.4",
+]
+
+[scripts]
+aoc = "aoc.__main__:main"

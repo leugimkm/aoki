@@ -10,7 +10,7 @@ from dotenv import find_dotenv, load_dotenv
 
 @dataclass
 class AocClient:
-    url: str = "https://adventofcode.com/{}/day/{}/input"
+    url: str = "https://adventofcode.com/{}/day/{}"
     _limit: int = 3
     req_t: deque[float] = field(default_factory=deque, init=False)
     session_cookie: str = field(init=False)
@@ -29,18 +29,23 @@ class AocClient:
         ):
             time.sleep(self._limit - (self.req_t[-1] - self.req_t[0]))
 
-    def get(self, year: int, day: int) -> str | None:
+    def _fetch(self, endpoint: str) -> str | None:
         self._limiter()
-        req = urllib.request.Request(self.url.format(year, day))
+        req = urllib.request.Request(endpoint)
         req.add_header("Cookie", f"session={self.session_cookie}")
+        req.add_header("User-Agent", "://github.com")
         try:
             with urllib.request.urlopen(req) as response:
-                data = response.read().decode()
-            return data
+                return response.read().decode()
         except urllib.error.HTTPError as e:
             print(f"HTTP error {e.code}: {e.reason}")
         except urllib.error.URLError as e:
             print(f"Network error: {e.reason}")
         except UnicodeDecodeError as e:
             print(f"Decode error: {e}")
-            return None
+
+    def get_input(self, year: int, day: int) -> str | None:
+        return self._fetch(f"{self.url.format(year, day)}/input")
+
+    def get_html(self, year: int, day: int) -> str | None:
+        return self._fetch(self.url.format(year, day))

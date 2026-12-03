@@ -37,6 +37,12 @@ def parse_args():
     )
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument(
+        "-n",
+        "--new",
+        action="store_true",
+        help="Create puzzle files, download input, and open puzzle page",
+    )
+    actions.add_argument(
         "-r",
         "--run",
         action="store_true",
@@ -59,5 +65,17 @@ def parse_args():
         "--download",
         action="store_true",
         help="Download puzzle input",
+    )
+    actions.add_argument(
+        "-u",
+        "--update",
+        action="store_true",
+        help="Update or regenerate puzzle README file",
+    )
+    actions.add_argument(
+        "-s",
+        "--suite",
+        action="store_true",
+        help="Run the full unittest suite",
     )
     return parser.parse_args()

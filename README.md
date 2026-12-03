@@ -3,8 +3,8 @@
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
     ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀▀
-    ▒▒▒▒ ▄▄▒▒▒▒ ▒▒▒▒   ▒▒▒▒ ▒▒▒▒    
-    ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓    
+    ▒▒▒▒ ▄▄▒▒▒▒ ▒▒▒▒   ▒▒▒▒ ▒▒▒▒
+    ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓
     ████   ████ ▀███▄▄▄███▀ ▀███▄▄▄▄
 
 Solutions and automation tooling for [Advent of Code](https://adventofcode.com),
@@ -92,13 +92,13 @@ to your preferences.
 Run the main script to initialize puzzle files and directories:
 
 ```sh
-uv run main.py
+uv run aoc -n
 ```
 
 > [!NOTE]
 > The initialization process creates the puzzle files (`day_<DD>.py`),
-> downloads your input to `puzzles/<year>/inputs/<DD>.in`,
-> generates `puzzles/<year>/readmes/<DD>.md`,
+> downloads your input to `data/<year>/inputs/<DD>.in`,
+> generates `data/<year>/readmes/<DD>.md`,
 > and updates `puzzles/<year>/README.md`.
 >
 > Existing puzzle directories are not overwritten.
@@ -163,15 +163,16 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 ## Command reference
 
-|                   Command | Description                            |
-| ------------------------: | :------------------------------------- |
-|          `uv run main.py` | Initialize puzzles and download inputs |
-|           `uv run aoc -t` | Run using sample data                  |
-|           `uv run aoc -r` | Run using downloaded input             |
-|           `uv run aoc -d` | Download puzzle input                  |
-|           `uv run aoc -a` | Run all available solutions            |
-| `uv run aoc <year> <day>` | Run a specific puzzle                  |
-|          `uv run test.py` | Run automated tests                    |
+|                   Command | Description                             |
+| ------------------------: | :-------------------------------------- |
+|           `uv run aoc -n` | Initialize puzzles and download inputs  |
+|           `uv run aoc -u` | Update or regenerate puzzle README file |
+|           `uv run aoc -t` | Run using sample data                   |
+|           `uv run aoc -r` | Run using downloaded input              |
+|           `uv run aoc -d` | Download puzzle input                   |
+|           `uv run aoc -a` | Run all available solutions             |
+|           `uv run aoc -s` | Run test suite                          |
+| `uv run aoc <year> <day>` | Run a specific puzzle                   |
 
 ## Project Structure
 
