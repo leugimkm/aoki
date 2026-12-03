@@ -2,7 +2,7 @@ import unittest
 from collections.abc import Iterator
 from types import ModuleType
 
-from .config import MODULE_PATH, ROOT_DIR, TEST_DIR, input_path
+from .config import MODULE_PATH, ROOT_DIR, TESTS_DIR, input_path
 from .utils import get_data, get_date, get_modules, get_test
 
 
@@ -11,7 +11,7 @@ class SolutionTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.year, cls.day = get_date()
-        cls.answers = get_test(cls.year, dirname=TEST_DIR)
+        cls.answers = get_test(cls.year, dirname=TESTS_DIR)
         cls.modules = get_modules(str(cls.year), cls.day, ROOT_DIR, MODULE_PATH)
 
     def _iter_day_solutions(self) -> Iterator[tuple[int, ModuleType, list[str]]]:

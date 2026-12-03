@@ -13,8 +13,8 @@ The challenges cover a variety of topics, including algorithms, data structures,
 mathematics, problem-solving, and programming concepts.
 
 This repository contains solutions organized by year and day, along with a
-lightweight CLI (`aoc`) to automate puzzle initialization, download inputs, run solutions,
-and verify outputs with automated tests.
+lightweight CLI (`aoc`) to automate puzzle initialization, download inputs, run
+solutions, and verify outputs with automated tests.
 
 ## Getting Started
 
@@ -63,7 +63,8 @@ AOC_COOKIE="...your session cookie"
 
 ### Configuration
 
-Paths and file names are defined in `settings.ini` and loaded by `aoc/config.py`.
+Paths, client behavior, and CLI bounds are defined in `settings.ini` and loaded
+by `src/aoc/config.py`.
 
 Default configuration:
 
@@ -73,6 +74,7 @@ root =  puzzles
 data = data
 inputs = inputs
 readmes = readmes
+tests = tests
 user_agent = github.com/leugimkm/aoc
 
 [client]
@@ -85,12 +87,9 @@ backoff = 1.0
 test_file = test.cover
 readme = README.md
 
-[paths]
-test = puzzles/tests
-
 [cli]
 classic_start_year = 2015
-classic_max_day =25
+classic_max_day = 25
 modern_start_year = 2025
 modern_max_day = 12
 ```
@@ -164,12 +163,12 @@ This executes the solution for December 4th, 2024.
 
 #### Run automated tests
 
-Expected answers for each year are stored in `puzzles/tests/<year>.in`.
+Expected answers for each year are stored in `data/tests/<year>.in`.
 
-Run the test script to validate puzzle solutions against their expected answers:
+Run the test suite to validate puzzle solutions against their expected answers:
 
 ```sh
-uv run test.py
+uv run aoc -s
 ```
 
 This allows you to verify both `part_one` and `part_two` across multiple puzzles.
@@ -207,11 +206,11 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │       ├── inputs/
 │       │   ├── 01.in
 │       │   ├── ...
-│       │   └── 25.in
+│       │   └── 12.in
 │       └── readmes/
 │           ├── 01.md
 │           ├── ...
-│           └── 25.md
+│           └── 12.md
 ├── puzzles/
 │   ├── 2015/
 │   │   ├── day_01.py
@@ -250,6 +249,8 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 > [!NOTE]
 > The structure above is illustrative. Actual files and directories depend on
 > the available puzzles and project configuration.
+>
+> `data/` is a private git submodule (inputs, readmes, expected test answers)
 
 ## Table of Contents
 

@@ -24,9 +24,11 @@ MODERN_MAX_DAY = cfg.getint("cli", "modern_max_day", fallback=12)
 ROOT_DIR = Path(cfg.get("defaults", "root", fallback="puzzles"))
 DATA_DIR = Path(cfg.get("defaults", "data", fallback="data"))
 
-INPUT_DIR = Path(cfg.get("defaults", "inputs", fallback="inputs"))
-READMES_DIR = Path(cfg.get("defaults", "readmes", fallback="readmes"))
-TEST_DIR = Path(cfg.get("paths", "test", fallback="puzzles/tests"))
+INPUTS_DIRNAME = Path(cfg.get("defaults", "inputs", fallback="inputs"))
+READMES_DIRNAME = Path(cfg.get("defaults", "readmes", fallback="readmes"))
+TESTS_DIRNAME = Path(cfg.get("defaults", "tests", fallback="tests"))
+
+TESTS_DIR = DATA_DIR / TESTS_DIRNAME
 
 TEST_FILE = cfg.get("files", "test_file", fallback="test.cover")
 README_FILE = cfg.get("files", "readme", fallback="README.md")
@@ -34,8 +36,8 @@ README_FILE = cfg.get("files", "readme", fallback="README.md")
 PUZZLE_FILE = ROOT_DIR / "{year}" / "day_{day:02}.py"
 README_PATH = ROOT_DIR / "{year}" / README_FILE
 
-INPUT_FILE = DATA_DIR / "{year}" / INPUT_DIR / "{day:02}.in"
-PUZZLE_README = DATA_DIR / "{year}" / READMES_DIR / "{day:02}.md"
+INPUT_FILE = DATA_DIR / "{year}" / INPUTS_DIRNAME / "{day:02}.in"
+PUZZLE_README = DATA_DIR / "{year}" / READMES_DIRNAME / "{day:02}.md"
 
 MODULE_PATH = "{year}.day_{day:02}"
 
