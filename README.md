@@ -29,7 +29,7 @@ Before getting started, make sure you have:
 ### Clone the repository
 
 ```sh
-git clone https://github.com/leugimkm/advent_of_code.git
+git clone https://github.com/leugimkm/aoc.git
 cd advent_of_code
 ```
 
