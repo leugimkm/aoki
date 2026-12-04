@@ -1,7 +1,7 @@
 import webbrowser
 
 from .client import AocClient
-from .config import URL, input_path
+from .config import puzzle_input, puzzle_url
 from .creator import FileCreator
 from .utils import create_file, parse
 
@@ -21,16 +21,16 @@ def create_new_puzzle(
     creator = _build_creator(client, year, day, data=data)
     creator.create_files()
     if open_browser:
-        webbrowser.open_new_tab(URL.format(year=year, day=day))
+        webbrowser.open_new_tab(puzzle_url(year, day))
 
 
 def update_puzzle_readme(client: AocClient, year: int, day: int) -> None:
     creator = _build_creator(client, year, day)
-    creator.update_puzzle_readme()
+    creator.puzzle_readme()
 
 
 def download_puzzle_input(client: AocClient, year: int, day: int) -> None:
     data = client.get_input(year, day)
     if data is None:
         raise ValueError("Failed to download puzzle input.")
-    create_file(input_path(year, day), content=data)
+    create_file(puzzle_input(year, day), content=data)

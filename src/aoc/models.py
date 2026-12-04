@@ -2,7 +2,7 @@ from collections.abc import Generator
 from dataclasses import dataclass, field
 from types import ModuleType
 
-from .config import MODULE_PATH, ROOT_DIR, TEST_FILE, SolutionResult, input_path
+from .config import MODULE_PATH, PUZZLES_DIR, TEST_FILE, SolutionResult, puzzle_input
 from .utils import get_data, get_modules
 
 
@@ -12,7 +12,7 @@ class Data:
     dd: int
 
     def day(self, day: int) -> list[str]:
-        return get_data(input_path(self.yy, day))
+        return get_data(puzzle_input(self.yy, day))
 
     def input(self) -> list[str]:
         return self.day(self.dd)
@@ -29,7 +29,7 @@ class Puzzle:
     solution: ModuleType = field(init=False)
 
     def __post_init__(self) -> None:
-        self.solutions = get_modules(self.year, self.day, str(ROOT_DIR), MODULE_PATH)
+        self.solutions = get_modules(self.year, self.day, str(PUZZLES_DIR), MODULE_PATH)
         self.solution = self.solutions[self.day - 1]
 
     def _execute(self, module: ModuleType, f: str, data: list[str]) -> SolutionResult:

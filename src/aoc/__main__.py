@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from prototools.utils import text_align
+from prototools.utils import text_align as show
 
 from .base import parse_args
 from .client import AocClient
@@ -27,26 +27,26 @@ def main():
     get_solver = _lazy_factory(lambda: PuzzleSolver(args.year, args.day))
 
     if args.test:
-        text_align("Test", width=width())
+        show("Test", width=width())
         get_solver().run_test()
     elif args.all:
-        text_align(f"All from {args.year}", width=width())
+        show(f"All from {args.year}", width=width())
         get_solver().run_all()
     elif args.download:
         download_puzzle_input(get_client(), args.year, args.day)
     elif args.new:
-        text_align(f"Creating puzzle {args.year} day {args.day:02d}", width=width())
+        show(f"Creating puzzle {args.year} day {args.day:02d}", width=width())
         create_new_puzzle(get_client(), args.year, args.day)
     elif args.update:
-        text_align(f"Updating README for {args.year} day {args.day:02d}", width=width())
+        show(f"Updating README for {args.year} day {args.day:02d}", width=width())
         update_puzzle_readme(get_client(), args.year, args.day)
     elif args.suite:
         from .test import run_suite
 
-        text_align("Running test suite", width=width())
+        show("Running test suite", width=width())
         run_suite()
     else:
-        text_align("Puzzle input", width=width())
+        show("Puzzle input", width=width())
         get_solver().run()
 
 

@@ -1,10 +1,10 @@
-import os
 from dataclasses import dataclass, field
 
-from prototools.utils import text_align
+from prototools.utils import text_align as show
 
-from .config import BODY, PuzzleConfig, load_config
+from .config import SOLUTION_TEMPLATE, PuzzleConfig, get_puzzle_config
 from .utils import create_file
+from .utils import get_console_width as width
 
 
 @dataclass
@@ -14,43 +14,33 @@ class FileCreator:
     data: str
     title: str = ""
     content: str = ""
-    cfg: PuzzleConfig = field(init=False)
+    config: PuzzleConfig = field(init=False)
 
     def __post_init__(self) -> None:
-        self.cfg = load_config(self.year, self.day, self.title)
-
-    @property
-    def puzzle_path(self) -> str:
-        return self.cfg["puzzle"]
-
-    @property
-    def input_path(self) -> str:
-        return self.cfg["input"]
-
-    @property
-    def readme_path(self) -> str:
-        return self.cfg["readme_path"]
-
-    @property
-    def readme(self) -> str:
-        return self.cfg["puzzle_readme"]
-
-    @property
-    def readme_update(self) -> str:
-        return self.cfg["readme_update"]
+        self.config = get_puzzle_config(self.year, self.day, self.title)
 
     def create_files(self) -> None:
-        if os.path.exists(self.puzzle_path):
-            text_align(f"Directory: {self.puzzle_path} already exists!")
-            return
-        create_file(self.puzzle_path, content=BODY)
-        text_align(f"Directory: {self.puzzle_path} has been created!")
-        create_file(self.input_path, content=self.data)
-        text_align("Puzzle input has been downloaded!")
-        create_file(self.readme_path, self.readme_update, mode="a")
-        text_align("Readme has been updated!")
-        self.update_puzzle_readme()
+        self.puzzle_input()
+        self.solution_file()
+        self.puzzle_readme()
+        self.solution_readme()
 
-    def update_puzzle_readme(self) -> None:
-        create_file(self.readme, content=self.content, mode="w")
-        text_align("Puzzle README has been created/updated!")
+    def solution_file(self, msg: str = "Solution file") -> None:
+        exits, created = "already exists", "has been created"
+        if self.config.solution_file.exists():
+            show(f"{msg} {exits}: {self.config.solution_file}", width=width())
+            return
+        create_file(self.config.solution_file, content=SOLUTION_TEMPLATE)
+        show(f"{msg} {created}: {self.config.solution_file}", width=width())
+
+    def puzzle_input(self) -> None:
+        create_file(self.config.puzzle_input, content=self.data)
+        show("Puzzle input file has been downloaded!", width=width())
+
+    def puzzle_readme(self) -> None:
+        create_file(self.config.puzzle_readme, content=self.content, mode="w")
+        show("Puzzle README has been created/updated!", width=width())
+
+    def solution_readme(self) -> None:
+        create_file(self.config.solution_readme, self.config.readme_entry, mode="a")
+        show("Solution README has been updated!", width=width())

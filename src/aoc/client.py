@@ -7,15 +7,22 @@ from dataclasses import dataclass, field
 
 from dotenv import find_dotenv, load_dotenv
 
-from .config import BACKOFF, RATE_LIMIT, RETRIES, TIMEOUT, USER_AGENT, puzzle_url
+from .config import (
+    BACKOFF_FACTOR,
+    MAX_RETRIES,
+    RATE_LIMIT,
+    REQUEST_TIMEOUT,
+    USER_AGENT,
+    puzzle_url,
+)
 
 
 @dataclass
 class AocClient:
     limit: int = RATE_LIMIT
-    retries: int = RETRIES
-    backoff: float = BACKOFF
-    timeout: float = TIMEOUT
+    retries: int = MAX_RETRIES
+    backoff: float = BACKOFF_FACTOR
+    timeout: float = REQUEST_TIMEOUT
     req_t: deque[float] = field(default_factory=deque, init=False)
     session_cookie: str = field(init=False)
 
@@ -46,8 +53,8 @@ class AocClient:
         for attempt in range(1, attempts + 1):
             self._limiter()
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as response:
-                    return response.read().decode("utf-8")
+                with urllib.request.urlopen(req, timeout=self.timeout) as res:
+                    return res.read().decode("utf-8")
             except urllib.error.HTTPError as e:
                 print(f"HTTP error {e.code}: {e.reason}")
             except urllib.error.URLError as e:

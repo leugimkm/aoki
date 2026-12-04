@@ -1,49 +1,41 @@
 from configparser import ConfigParser
+from dataclasses import dataclass
 from pathlib import Path
 from textwrap import dedent
-from typing import TypedDict
+
+SolutionResult = str | int
 
 SETTINGS = Path(__file__).resolve().parents[2] / "settings.ini"
 
-cfg = ConfigParser()
-cfg.read(SETTINGS if SETTINGS.exists() else Path("settings.ini"), encoding="utf-8")
+parser = ConfigParser()
+parser.read(SETTINGS if SETTINGS.exists() else "settings.ini", encoding="utf-8")
 
-URL = "https://adventofcode.com/{year}/day/{day}"
+AOC_URL = "https://adventofcode.com/{year}/day/{day}"
 
-USER_AGENT = cfg.get("defaults", "user_agent", fallback="github.com/leugimkm/aoc")
-RATE_LIMIT = cfg.getint("client", "rate_limit", fallback=3)
-RETRIES = cfg.getint("client", "retries", fallback=3)
-TIMEOUT = cfg.getfloat("client", "timeout", fallback=15.0)
-BACKOFF = cfg.getfloat("client", "backoff", fallback=1.0)
+CLASSIC_START_YEAR = parser.getint("cli", "classic_start_year", fallback=2015)
+CLASSIC_MAX_DAY = parser.getint("cli", "classic_max_day", fallback=25)
+MODERN_START_YEAR = parser.getint("cli", "modern_start_year", fallback=2025)
+MODERN_MAX_DAY = parser.getint("cli", "modern_max_day", fallback=12)
 
-CLASSIC_START_YEAR = cfg.getint("cli", "classic_start_year", fallback=2015)
-CLASSIC_MAX_DAY = cfg.getint("cli", "classic_max_day", fallback=25)
-MODERN_START_YEAR = cfg.getint("cli", "modern_start_year", fallback=2025)
-MODERN_MAX_DAY = cfg.getint("cli", "modern_max_day", fallback=12)
+USER_AGENT = parser.get("defaults", "user_agent", fallback="github.com/leugimkm/aoc")
+RATE_LIMIT = parser.getint("client", "rate_limit", fallback=3)
+MAX_RETRIES = parser.getint("client", "retries", fallback=3)
+REQUEST_TIMEOUT = parser.getfloat("client", "timeout", fallback=15.0)
+BACKOFF_FACTOR = parser.getfloat("client", "backoff", fallback=1.0)
 
-ROOT_DIR = Path(cfg.get("defaults", "root", fallback="puzzles"))
-DATA_DIR = Path(cfg.get("defaults", "data", fallback="data"))
+PUZZLES_DIR = Path(parser.get("defaults", "root", fallback="puzzles"))
+DATA_DIR = Path(parser.get("defaults", "data", fallback="data"))
 
-INPUTS_DIRNAME = Path(cfg.get("defaults", "inputs", fallback="inputs"))
-READMES_DIRNAME = Path(cfg.get("defaults", "readmes", fallback="readmes"))
-TESTS_DIRNAME = Path(cfg.get("defaults", "tests", fallback="tests"))
+INPUTS_DIR = Path(parser.get("defaults", "inputs", fallback="inputs"))
+READMES_DIR = Path(parser.get("defaults", "readmes", fallback="readmes"))
+TESTS_DIR = Path(parser.get("defaults", "tests", fallback="tests"))
 
-TESTS_DIR = DATA_DIR / TESTS_DIRNAME
+TEST_FILE = parser.get("files", "test_file", fallback="test.cover")
+README_FILE = parser.get("files", "readme", fallback="README.md")
 
-TEST_FILE = cfg.get("files", "test_file", fallback="test.cover")
-README_FILE = cfg.get("files", "readme", fallback="README.md")
-
-PUZZLE_FILE = ROOT_DIR / "{year}" / "day_{day:02}.py"
-README_PATH = ROOT_DIR / "{year}" / README_FILE
-
-INPUT_FILE = DATA_DIR / "{year}" / INPUTS_DIRNAME / "{day:02}.in"
-PUZZLE_README = DATA_DIR / "{year}" / READMES_DIRNAME / "{day:02}.md"
-
+TESTS_DIR = DATA_DIR / TESTS_DIR
 MODULE_PATH = "{year}.day_{day:02}"
-
-README_UPDATE = "- [Day {day:02}: {title}]({link}) ([view solution](day_{day:02}.py))\n"
-
-BODY = dedent("""\
+SOLUTION_TEMPLATE = dedent("""\
 def _parse(data):
     return
 
@@ -57,16 +49,16 @@ def part_two(data):
     data = _parse(data)
     return
 """)
+README_ENTRY = "- [Day {day:02}: {title}]({link}) ([view solution](day_{day:02}.py))\n"
 
-SolutionResult = str | int
 
-
-class PuzzleConfig(TypedDict):
-    input: str
-    puzzle: str
-    puzzle_readme: str
-    readme_path: str
-    readme_update: str
+@dataclass(frozen=True, slots=True)
+class PuzzleConfig:
+    solution_file: Path
+    solution_readme: Path
+    readme_entry: str
+    puzzle_input: str
+    puzzle_readme: Path
 
 
 def max_days_for_year(year: int) -> int:
@@ -74,20 +66,22 @@ def max_days_for_year(year: int) -> int:
 
 
 def puzzle_url(year: int | str, day: int) -> str:
-    return URL.format(year=year, day=day)
+    return AOC_URL.format(year=year, day=day)
 
 
-def input_path(year: int | str, day: int) -> str:
-    return str(INPUT_FILE).format(year=year, day=day)
+def puzzle_input(year: int | str, day: int) -> str:
+    return str(DATA_DIR / "{year}" / INPUTS_DIR / "{day:02}.in").format(
+        year=year, day=day
+    )
 
 
-def load_config(year: int, day: int, title: str = "") -> PuzzleConfig:
-    return {
-        "input": input_path(year, day),
-        "puzzle": str(PUZZLE_FILE).format(year=year, day=day),
-        "puzzle_readme": str(PUZZLE_README).format(year=year, day=day),
-        "readme_path": str(README_PATH).format(year=year),
-        "readme_update": README_UPDATE.format(
+def get_puzzle_config(year: int, day: int, title: str = "") -> PuzzleConfig:
+    return PuzzleConfig(
+        solution_file=PUZZLES_DIR / str(year) / f"day_{day:02}.py",
+        solution_readme=PUZZLES_DIR / "{year}" / README_FILE,
+        readme_entry=README_ENTRY.format(
             day=day, title=title, link=puzzle_url(year, day)
         ),
-    }
+        puzzle_input=puzzle_input(year, day),
+        puzzle_readme=DATA_DIR / str(year) / READMES_DIR / f"{day:02}.md",
+    )
