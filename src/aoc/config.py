@@ -59,6 +59,7 @@ class PuzzleConfig:
     readme_entry: str
     puzzle_input: Path
     puzzle_readme: Path
+    puzzle_tests: Path
 
 
 def max_days_for_year(year: int) -> int:
@@ -82,4 +83,5 @@ def get_puzzle_config(year: int, day: int, title: str = "") -> PuzzleConfig:
         ),
         puzzle_input=puzzle_input(year, day),
         puzzle_readme=DATA_DIR / str(year) / READMES_DIR / f"{day:02}.md",
+        puzzle_tests=TESTS_DIR / f"{year}.in"
     )

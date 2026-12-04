@@ -22,16 +22,21 @@ class FileCreator:
     def create_files(self) -> None:
         self.puzzle_input()
         self.solution_file()
-        self.puzzle_readme()
         self.solution_readme()
+        self.puzzle_readme()
+        self.puzzle_tests()
 
     def solution_file(self, msg: str = "Solution file") -> None:
-        exits, created = "already exists", "has been created"
+        exists, created = "already exists", "has been created"
         if self.config.solution_file.exists():
-            show(f"{msg} {exits}: {self.config.solution_file}", width=width())
+            show(f"{msg} {exists}: {self.config.solution_file}", width=width())
             return
         create_file(self.config.solution_file, content=SOLUTION_TEMPLATE)
         show(f"{msg} {created}: {self.config.solution_file}", width=width())
+
+    def solution_readme(self) -> None:
+        create_file(self.config.solution_readme, self.config.readme_entry, mode="a")
+        show("Solution README has been updated!", width=width())
 
     def puzzle_input(self) -> None:
         create_file(self.config.puzzle_input, content=self.data)
@@ -41,6 +46,10 @@ class FileCreator:
         create_file(self.config.puzzle_readme, content=self.content, mode="w")
         show("Puzzle README has been created/updated!", width=width())
 
-    def solution_readme(self) -> None:
-        create_file(self.config.solution_readme, self.config.readme_entry, mode="a")
-        show("Solution README has been updated!", width=width())
+    def puzzle_tests(self, msg: str = "Puzzle tests file") -> None:
+        exists, created = "already exists", "has been created"
+        if self.config.puzzle_tests.exists():
+            show(f"{msg} {exists}: {self.config.puzzle_tests}", width=width())
+            return
+        create_file(self.config.puzzle_tests, content="", mode="w")
+        show(f"{msg} {created}: {self.config.puzzle_tests}", width=width())

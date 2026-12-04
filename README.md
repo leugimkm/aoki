@@ -30,8 +30,17 @@ Before getting started, make sure you have:
 
 ```sh
 git clone https://github.com/leugimkm/aoc.git
-cd advent_of_code
+cd aoc
 ```
+
+> [!NOTE]
+> The `data/` directory is linked as a private Git submodule containing
+> inputs, readmes and expected answers.
+>
+> For external contributors or personal use, `data/` will be empty upon cloning.
+> Once you configure your session cookie, running uv run aoc -n will automatically
+> generate the required local subdirectories (`inputs/` and `readmes/`) for your
+> own account.
 
 ### Install dependencies
 
@@ -70,14 +79,14 @@ Default configuration:
 
 ```ini
 [defaults]
-root =  puzzles
+root = puzzles
 data = data
 inputs = inputs
 readmes = readmes
 tests = tests
-user_agent = github.com/leugimkm/aoc
 
 [client]
+user_agent = github.com/leugimkm/aoc
 rate_limit = 3
 retries = 3
 timeout = 15.0
@@ -175,16 +184,16 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 ## Command reference
 
-|                Command | Description                             |
-| ---------------------: | :-------------------------------------- |
-|        `uv run aoc -n` | Initialize puzzles and download inputs  |
-|        `uv run aoc -u` | Update or regenerate puzzle README file |
-|        `uv run aoc -t` | Run using sample data                   |
-|        `uv run aoc -r` | Run using downloaded input              |
-|        `uv run aoc -d` | Download puzzle input                   |
-|        `uv run aoc -a` | Run all available solutions             |
-|        `uv run aoc -s` | Run test suite                          |
-| `uv run aoc <yy> <dd>` | Run a specific puzzle (year and day)    |
+|                  Command | Description                             |
+| -----------------------: | :-------------------------------------- |
+|          `uv run aoc -n` | Initialize puzzles and download inputs  |
+|          `uv run aoc -u` | Update or regenerate puzzle README file |
+|          `uv run aoc -t` | Run using sample data                   |
+|          `uv run aoc -r` | Run using downloaded input              |
+|          `uv run aoc -d` | Download puzzle input                   |
+|          `uv run aoc -a` | Run all available solutions             |
+|          `uv run aoc -s` | Run test suite                          |
+| `uv run aoc <yyyy> <dd>` | Run a specific puzzle (year and day)    |
 
 ## Project Structure
 
@@ -211,7 +220,7 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   │       ├── 01.md
 │   │       ├── ...
 │   │       └── 12.md
-│   └── tests
+│   └── tests/
 │       ├── 2015.in
 │       ├── ...
 │       └── 2026.in
@@ -253,8 +262,6 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 > [!NOTE]
 > The structure above is illustrative. Actual files and directories depend on
 > the available puzzles and project configuration.
->
-> `data/` is a private git submodule (inputs, readmes, expected test answers)
 
 ## Table of Contents
 
