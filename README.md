@@ -202,15 +202,19 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   │       ├── ...
 │   │       └── 25.md
 │   ├── ...
-│   └── 2026/
-│       ├── inputs/
-│       │   ├── 01.in
-│       │   ├── ...
-│       │   └── 12.in
-│       └── readmes/
-│           ├── 01.md
-│           ├── ...
-│           └── 12.md
+│   ├── 2026/
+│   │   ├── inputs/
+│   │   │   ├── 01.in
+│   │   │   ├── ...
+│   │   │   └── 12.in
+│   │   └── readmes/
+│   │       ├── 01.md
+│   │       ├── ...
+│   │       └── 12.md
+│   └── tests
+│       ├── 2015.in
+│       ├── ...
+│       └── 2026.in
 ├── puzzles/
 │   ├── 2015/
 │   │   ├── day_01.py
@@ -218,11 +222,11 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   │   ├── day_25.py
 │   │   └── README.md
 │   ├── ...
-│   ├── 2026/
-│   └── tests/
-│       ├── 2015.in
+│   └── 2026/
+│       ├── day_01.py
 │       ├── ...
-│       └── 2026.in
+│       ├── day_12.py
+│       └── README.md
 ├── src/
 │   └── aoc/
 │       ├── __init__.py

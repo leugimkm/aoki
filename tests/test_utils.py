@@ -1,6 +1,76 @@
-import unittest
+import os
+from datetime import date
+from pathlib import Path
+from types import ModuleType
 
-from aoc.utils import parse
+import pytest
+
+from aoc import utils
+
+
+def test_get_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        utils.shutil,
+        "get_terminal_size",
+        lambda *args, **kwargs: os.terminal_size((120, 40)),
+    )
+
+    assert utils.get_console_width() == 120
+
+
+def test_date_helpers(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FixedDate(date):
+        @classmethod
+        def today(cls) -> "FixedDate":
+            return cls(2026, 12, 4)
+
+    monkeypatch.setattr(utils, "date", FixedDate)
+    assert utils.get_date() == (2026, 4)
+    assert utils.get_year() == 2026
+    assert utils.get_day() == 4
+
+
+def test_get_dirnames(tmp_path: Path) -> None:
+    (tmp_path / "2024").mkdir()
+    (tmp_path / "2025").mkdir()
+    (tmp_path / "notes.txt").write_text("ignore", encoding="utf-8")
+    dirs = utils.get_dirnames(tmp_path)
+    assert sorted(dirs) == ["2024", "2025"]
+
+
+def test_get_data_and_get_test(tmp_path: Path) -> None:
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "2024.in").write_text("142 | 281\n10 | 20\n", encoding="utf-8")
+    assert utils.get_data(tests_dir / "2024.in") == ["142 | 281", "10 | 20"]
+    assert utils.get_test(2024, tests_dir) == [("142", "281"), ("10", "20")]
+
+
+def test_create_file_creates_parent_dirs_and_appends(tmp_path: Path) -> None:
+    target = tmp_path / "nested" / "dir" / "sample.txt"
+    utils.create_file(target, "line 1\n", mode="w")
+    utils.create_file(target, "line 2\n", mode="a")
+    assert target.read_text(encoding="utf-8") == "line 1\nline 2\n"
+
+
+def test_get_modules_loads_existing_days_and_skips_missing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo_root = tmp_path / "repo"
+    year_dir = repo_root / "puzzles" / "2025"
+    year_dir.mkdir(parents=True)
+    (year_dir / "day_01.py").write_text("VALUE = 10\n", encoding="utf-8")
+    (year_dir / "day_03.py").write_text("VALUE = 30\n", encoding="utf-8")
+    fake_utils_file = repo_root / "src" / "aoc" / "utils.py"
+    fake_utils_file.parent.mkdir(parents=True)
+    fake_utils_file.touch()
+    monkeypatch.setattr(utils, "__file__", str(fake_utils_file))
+    loaded: list[ModuleType] = utils.get_modules(
+        2025, 4, "puzzles", "{year}.day_{day:02}"
+    )
+    assert [m.VALUE for m in loaded] == [10, 30]
+
 
 HTML_PART_ONE = """
 <html>
@@ -36,42 +106,46 @@ HTML_BOTH_PARTS = """
 """
 
 
-class TestParsePuzzle(unittest.TestCase):
-    def test_parse_puzzle_part_one(self):
-        title, markdown = parse(HTML_PART_ONE)
-
-        self.assertEqual(title, "Historian Hysteria")
-        self.assertIn("## Day 1: Historian Hysteria", markdown)
-        self.assertIn("*Chief Historian*", markdown)
-        self.assertIn("3   4\n4   3\n2   5", markdown)
-        self.assertNotIn("---", markdown)
-
-    def test_parse_puzzle_both_parts(self):
-        title, markdown = parse(HTML_BOTH_PARTS)
-
-        self.assertEqual(title, "Historian Hysteria")
-        self.assertIn("## Day 1: Historian Hysteria", markdown)
-        self.assertIn("## Part Two", markdown)
-        self.assertIn("`inline code`", markdown)
-        self.assertIn("\n\n---\n\n", markdown)
-
-    def test_parse_puzzle_edge_cases(self):
-        cases = [
-            ("", "", ""),
-            ("<html><body><p>Not a puzzle page</p></body></html>", "", ""),
-            (
-                "<article class='day-desc'><h2>Malformed title</h2></article>",
-                "Malformed title",
-                "## Malformed title\n",
-            ),
-        ]
-
-        for invalid_html, expected_title, expected_md in cases:
-            with self.subTest(html=invalid_html):
-                title, markdown = parse(invalid_html)
-                self.assertEqual(title, expected_title)
-                self.assertEqual(markdown, expected_md)
+def test_parse_puzzle_part_one() -> None:
+    title, markdown = utils.parse(HTML_PART_ONE)
+    assert title == "Historian Hysteria"
+    assert "# Day 1: Historian Hysteria" in markdown
+    assert "## Part One" in markdown
+    assert "*Chief Historian*" in markdown
+    assert "3   4\n4   3\n2   5" in markdown
+    assert "---" not in markdown
+    assert markdown.endswith("\n")
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_parse_puzzle_both_parts() -> None:
+    title, markdown = utils.parse(HTML_BOTH_PARTS)
+    assert title == "Historian Hysteria"
+    assert "# Day 1: Historian Hysteria" in markdown
+    assert "## Part One" in markdown
+    assert "Part one description." in markdown
+    assert "\n\n---\n\n" in markdown
+    assert "## Part Two" in markdown
+    assert "`inline code`" in markdown
+    assert markdown.endswith("\n")
+
+
+@pytest.mark.parametrize(
+    ("invalid_html", "expected_title", "expected_md"),
+    [
+        ("", "", ""),
+        ("<html><body><p>Not a puzzle page</p></body></html>", "", ""),
+        (
+            "<article class='day-desc'><h2>Malformed title</h2></article>",
+            "Malformed title",
+            "# Malformed title\n\n## Part One\n\n## Malformed title\n",
+        ),
+    ],
+)
+def test_parse_puzzle_edge_cases(
+    invalid_html: str,
+    expected_title: str,
+    expected_md: str,
+) -> None:
+    title, markdown = utils.parse(invalid_html)
+    assert title == expected_title
+    assert markdown == expected_md

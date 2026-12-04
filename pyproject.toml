@@ -24,5 +24,10 @@ package = true
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
