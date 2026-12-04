@@ -26,9 +26,9 @@ def _patch_solution_test_env(
         p.write_text(f"input_day_{day}\n", encoding="utf-8")
         input_paths[day] = p
     monkeypatch.setattr(test_mod, "get_date", lambda: (2025, len(modules)))
-    monkeypatch.setattr(test_mod, "get_test", lambda year, dirname: answers)
+    monkeypatch.setattr(test_mod, "get_test", lambda year, dir: answers)
     monkeypatch.setattr(
-        test_mod, "get_modules", lambda year, day, dirname, module_path: modules
+        test_mod, "get_modules", lambda year, day, dir, module_path: modules
     )
     monkeypatch.setattr(
         test_mod, "puzzle_input", lambda year, day: str(input_paths[day])

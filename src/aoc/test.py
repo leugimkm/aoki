@@ -11,7 +11,7 @@ class SolutionTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.year, cls.day = get_date()
-        cls.answers = get_test(cls.year, dirname=TESTS_DIR)
+        cls.answers = get_test(cls.year, dir=TESTS_DIR)
         cls.modules = get_modules(str(cls.year), cls.day, PUZZLES_DIR, MODULE_PATH)
 
     def _iter_day_solutions(self) -> Iterator[tuple[int, ModuleType, list[str]]]:

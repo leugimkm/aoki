@@ -10,7 +10,7 @@ from aoc import utils
 
 def test_get_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        utils.shutil,
+        utils,
         "get_terminal_size",
         lambda *args, **kwargs: os.terminal_size((120, 40)),
     )

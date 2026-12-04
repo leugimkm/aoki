@@ -1,9 +1,9 @@
-import importlib
 import re
-import shutil
 import sys
 from datetime import date
+from importlib import import_module
 from pathlib import Path
+from shutil import get_terminal_size
 from types import ModuleType
 
 from bs4 import BeautifulSoup
@@ -11,7 +11,7 @@ from markdownify import markdownify as md
 
 
 def get_console_width() -> int:
-    return shutil.get_terminal_size().columns
+    return get_terminal_size().columns
 
 
 def get_date() -> tuple[int, int]:
@@ -35,14 +35,14 @@ def get_data(filename: str | Path) -> list[str]:
     return Path(filename).read_text(encoding="utf-8").splitlines()
 
 
-def get_test(year: int | str, dirname: str | Path) -> list[tuple[str, ...]]:
-    return [tuple(s.split(" | ")) for s in get_data(Path(dirname) / f"{year}.in")]
+def get_test(year: int | str, dir: str | Path) -> list[tuple[str, ...]]:
+    return [tuple(s.split(" | ")) for s in get_data(Path(dir) / f"{year}.in")]
 
 
 def get_modules(
-    year: str | int, days: int, dirname: str | Path, module_path: str
+    year: str | int, days: int, dir: str | Path, module_path: str
 ) -> list[ModuleType]:
-    base_dir = Path(__file__).resolve().parents[2] / dirname
+    base_dir = Path(__file__).resolve().parents[2] / dir
     root = str(base_dir)
     if root not in sys.path:
         sys.path.insert(0, root)
@@ -51,7 +51,7 @@ def get_modules(
         module_file = base_dir / str(year) / f"day_{day:02}.py"
         if not module_file.exists():
             continue
-        modules.append(importlib.import_module(module_path.format(year=year, day=day)))
+        modules.append(import_module(module_path.format(year=year, day=day)))
     return modules
 
 
@@ -76,7 +76,7 @@ def _extract_day_and_title(soup: BeautifulSoup) -> tuple[str, str]:
 def parse(html: str) -> tuple[str, str]:
     soup = BeautifulSoup(html, "html.parser")
     day, title = _extract_day_and_title(soup)
-    heading = f"# {day}: {title}" if day and title else f"# {title}" if title else ""
+    h1 = f"# {day}: {title}" if day and title else f"# {title}" if title else ""
     parts: list[str] = []
     for i, article in enumerate(soup.find_all("article", class_="day-desc")):
         article_html = re.sub(
@@ -85,7 +85,7 @@ def parse(html: str) -> tuple[str, str]:
         body = md(article_html, heading_style="ATX").strip()
         if i == 0:
             body = re.sub(r"^##\s+Day \d+:.*(?:\n|$)", "", body).strip()
-            prefix = f"{heading}\n\n" if heading else ""
+            prefix = f"{h1}\n\n" if h1 else ""
             body = f"{prefix}## Part One\n\n{body}"
         parts.append(body)
     return title, "\n\n---\n\n".join(parts) + "\n" if parts else ""

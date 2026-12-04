@@ -24,8 +24,8 @@ def test_puzzle_url_and_puzzle_input_formatting(
     monkeypatch.setattr(config_mod, "DATA_DIR", Path("data"))
     monkeypatch.setattr(config_mod, "INPUTS_DIR", Path("inputs"))
     assert config_mod.puzzle_url(2025, 3) == "https://adventofcode.com/2025/day/3"
-    assert config_mod.puzzle_input(2025, 3) == "data/2025/inputs/03.in"
-    assert config_mod.puzzle_input("2024", 12) == "data/2024/inputs/12.in"
+    assert config_mod.puzzle_input(2025, 3) == Path("data/2025/inputs/03.in")
+    assert config_mod.puzzle_input("2024", 12) == Path("data/2024/inputs/12.in")
 
 
 def test_get_puzzle_config_builds_expected_paths_and_entry(
@@ -39,7 +39,7 @@ def test_get_puzzle_config_builds_expected_paths_and_entry(
     cfg = config_mod.get_puzzle_config(2025, 7, title="Bridge Repair")
     assert cfg.solution_file == Path("puzzles/2025/day_07.py")
     assert cfg.solution_readme == Path("puzzles/2025/README.md")
-    assert cfg.puzzle_input == "data/2025/inputs/07.in"
+    assert cfg.puzzle_input == Path("data/2025/inputs/07.in")
     assert cfg.puzzle_readme == Path("data/2025/readmes/07.md")
     assert cfg.readme_entry == (
         "- [Day 07: Bridge Repair](https://adventofcode.com/2025/day/7) "
