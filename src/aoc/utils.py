@@ -1,5 +1,6 @@
 import re
 import sys
+from collections.abc import Callable
 from datetime import date
 from importlib import import_module
 from pathlib import Path
@@ -8,6 +9,18 @@ from types import ModuleType
 
 from bs4 import BeautifulSoup
 from markdownify import markdownify as md
+
+
+def lazy_factory[T](factory: Callable[[], T]) -> Callable[[], T]:
+    instance: T | None = None
+
+    def get() -> T:
+        nonlocal instance
+        if instance is None:
+            instance = factory()
+        return instance
+
+    return get
 
 
 def get_console_width() -> int:

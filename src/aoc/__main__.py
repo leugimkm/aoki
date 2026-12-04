@@ -1,30 +1,17 @@
-from collections.abc import Callable
-
 from prototools.utils import text_align as show
 
 from .base import parse_args
 from .client import AocClient
 from .solver import PuzzleSolver
 from .utils import get_console_width as width
+from .utils import lazy_factory
 from .workflow import create_new_puzzle, download_puzzle_input, update_puzzle_readme
-
-
-def _lazy_factory[T](factory: Callable[[], T]) -> Callable[[], T]:
-    instance: T | None = None
-
-    def get() -> T:
-        nonlocal instance
-        if instance is None:
-            instance = factory()
-        return instance
-
-    return get
 
 
 def main():
     args = parse_args()
-    get_client = _lazy_factory(AocClient)
-    get_solver = _lazy_factory(lambda: PuzzleSolver(args.year, args.day))
+    get_client = lazy_factory(AocClient)
+    get_solver = lazy_factory(lambda: PuzzleSolver(args.year, args.day))
 
     if args.test:
         show("Test", width=width())

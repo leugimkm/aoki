@@ -14,6 +14,7 @@ class DummyPuzzleConfig:
     puzzle_readme: Path
     solution_readme: Path
     readme_entry: str
+    puzzle_tests: Path
 
 
 def _make_config(base: Path) -> DummyPuzzleConfig:
@@ -23,6 +24,7 @@ def _make_config(base: Path) -> DummyPuzzleConfig:
         puzzle_readme=base / "data" / "2025" / "readmes" / "01.md",
         solution_readme=base / "puzzles" / "2025" / "README.md",
         readme_entry="- [Day 01: Historian Hysteria](https://adventofcode.com/2025/day/1) ([view solution](day_01.py))\n",
+        puzzle_tests=base / "data" / "tests" / "2025.in",
     )
 
 
@@ -72,7 +74,7 @@ def test_create_files_creates_all_artifacts(
         cfg.puzzle_readme.read_text(encoding="utf-8") == "# Day 1: Historian Hysteria\n"
     )
     assert cfg.solution_readme.read_text(encoding="utf-8") == cfg.readme_entry
-    assert len(shown) == 4
+    assert len(shown) == 5
     assert all(w == 100 for _, w in shown)
 
 
@@ -90,6 +92,25 @@ def test_solution_file_does_not_overwrite_existing(
     fc = FileCreator(year=2025, day=1, data="")
     fc.solution_file()
     assert cfg.solution_file.read_text(encoding="utf-8") == custom_code
+    assert any("already exists" in msg for msg in shown)
+
+
+def test_puzzle_tests_creates_empty_file_and_does_not_overwrite_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cfg = _make_config(tmp_path)
+    shown: list[str] = []
+    monkeypatch.setattr(creator_mod, "get_puzzle_config", lambda *a, **kw: cfg)
+    monkeypatch.setattr(creator_mod, "width", lambda: 80)
+    monkeypatch.setattr(creator_mod, "show", lambda msg, width=80: shown.append(msg))
+    fc = FileCreator(year=2025, day=1, data="")
+    fc.puzzle_tests()
+    assert cfg.puzzle_tests.exists()
+    assert cfg.puzzle_tests.read_text(encoding="utf-8") == ""
+    existing_content = "142 | 281\n"
+    cfg.puzzle_tests.write_text(existing_content, encoding="utf-8")
+    fc.puzzle_tests()
+    assert cfg.puzzle_tests.read_text(encoding="utf-8") == existing_content
     assert any("already exists" in msg for msg in shown)
 
 

@@ -5,7 +5,7 @@ import pytest
 
 from aoc import __main__ as main_mod
 from aoc import test as test_mod
-from aoc.__main__ import _lazy_factory, main
+from aoc.__main__ import main
 
 
 @dataclass
@@ -95,21 +95,6 @@ def _patch_main_env(
     )
     monkeypatch.setattr(test_mod, "run_suite", lambda: log["suite"].append("ran"))
     return log
-
-
-def test_lazy_factory_instantiates_once() -> None:
-    calls = 0
-
-    def build() -> dict[str, int]:
-        nonlocal calls
-        calls += 1
-        return {"count": calls}
-
-    getter = _lazy_factory(build)
-    first = getter()
-    second = getter()
-    assert calls == 1
-    assert first is second
 
 
 def test_main_default_runs_solver_run(monkeypatch: pytest.MonkeyPatch) -> None:

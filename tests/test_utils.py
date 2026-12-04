@@ -8,6 +8,23 @@ import pytest
 from aoc import utils
 
 
+def test_lazy_factory() -> None:
+    calls = 0
+
+    def factory() -> dict[str, int]:
+        nonlocal calls
+        calls += 1
+        return {"count": calls}
+
+    get_value = utils.lazy_factory(factory)
+    first = get_value()
+    second = get_value()
+
+    assert calls == 1
+    assert first is second
+    assert first == {"count": 1}
+
+
 def test_get_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         utils,

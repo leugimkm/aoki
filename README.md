@@ -36,11 +36,12 @@ cd aoc
 > [!NOTE]
 > The `data/` directory is linked as a private Git submodule containing
 > inputs, readmes and expected answers.
->
+> 
 > For external contributors or personal use, `data/` will be empty upon cloning.
-> Once you configure your session cookie, running uv run aoc -n will automatically
-> generate the required local subdirectories (`inputs/` and `readmes/`) for your
-> own account.
+> Once you configure your session cookie, running `uv run aoc -n` will
+> automatically generate `data/<year>/inputs/`, `data/<year>/readmes/`,
+> `data/tests/<year>.in` (if it does not already exist), and the puzzle files
+> under `puzzles/<year>/` for your own account.
 
 ### Install dependencies
 
@@ -104,7 +105,9 @@ modern_max_day = 12
 ```
 
 You can customize these values to adapt the directory structure and file names
-to your preferences.
+to your preferences. Note that src/aoc/config.py resolves `tests` relative
+to `data` (`data/tests/<year>.in`), and applies `modern_max_day` starting from
+`modern_start_year` (`2025` onward).
 
 ## Usage
 
@@ -116,13 +119,13 @@ Run the main script to initialize puzzle files and directories:
 uv run aoc -n
 ```
 
-> [!NOTE]
-> The initialization process creates the puzzle files (`day_<DD>.py`),
-> downloads your input to `data/<year>/inputs/<DD>.in`,
-> generates `data/<year>/readmes/<DD>.md`,
-> and updates `puzzles/<year>/README.md`.
->
-> Existing puzzle directories are not overwritten.
+[!NOTE]
+> Initializing a puzzle:
+> 
+> - Creates `puzzles/<year>/day_<DD>.py` only if it does not already exist.
+> - Creates `data/tests/<year>.in` as an empty file only if it does not already exist, preserving existing expected answers.
+> - Writes or updates `data/<year>/inputs/<DD>.in` and `data/<year>/readmes/<DD>.md`.
+> - Appends a puzzle entry to `puzzles/<year>/README.md`.
 
 Each generated puzzle module starts with:
 
@@ -133,12 +136,10 @@ def _parse(data):
 
 def part_one(data):
     data = _parse(data)
-    return
 
 
 def part_two(data):
     data = _parse(data)
-    return
 ```
 
 ### Run solutions
@@ -168,13 +169,28 @@ Pass the year and day as arguments:
 uv run aoc 2024 4
 ```
 
-This executes the solution for December 4th, 2024.
+This executes the solution for December 4th, 2024. You can also combine
+`<yyyy> <dd>` with action flags such as `-n`, `-u`, or `-d` when targeting a
+specific puzzle.
 
 #### Run automated tests
 
-Expected answers for each year are stored in `data/tests/<year>.in`.
+Expected answers for each year are stored in `data/tests/<year>.in`, with one
+line per puzzle using `|` to separate `part_one` and `part_two`:
 
-Run the test suite to validate puzzle solutions against their expected answers:
+```text
+<part_one_answer> | <part_one_answer>
+```
+
+Example:
+
+```text
+142 | 281
+10 | 20
+```
+
+Add your expected answers to `data/tests/<year>.in` and run the test suite to
+validate puzzle solutions;
 
 ```sh
 uv run aoc -s
@@ -256,6 +272,16 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 ├── settings.ini
 ├── test.cover
 ├── tests/
+│   ├── test_base.py
+│   ├── test_client.py
+│   ├── test_config.py
+│   ├── test_creator.py
+│   ├── test_main.py
+│   ├── test_models.py
+│   ├── test_solver.py
+│   ├── test_test.py
+│   ├── test_utils.py
+│   └── test_workflow.py
 └── uv.lock
 ```
 

@@ -42,12 +42,10 @@ def _parse(data):
 
 def part_one(data):
     data = _parse(data)
-    return
 
 
 def part_two(data):
     data = _parse(data)
-    return
 """)
 README_ENTRY = "- [Day {day:02}: {title}]({link}) ([view solution](day_{day:02}.py))\n"
 
