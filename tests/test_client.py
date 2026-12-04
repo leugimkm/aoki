@@ -25,8 +25,7 @@ class DummyResponse:
 
 
 def test_post_init_loads_cookie_and_warns_when_missing(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(client_mod, "find_dotenv", lambda: "/tmp/.env")
     monkeypatch.setattr(client_mod, "load_dotenv", lambda path: None)
@@ -93,8 +92,7 @@ def test_get_input_and_get_html_success(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_fetch_retries_on_http_and_network_errors_then_succeeds(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(client_mod, "load_dotenv", lambda path=None: None)
     monkeypatch.delenv("AOC_COOKIE", raising=False)
@@ -144,8 +142,7 @@ def test_fetch_returns_none_after_exhausting_retries(
 
 
 def test_fetch_handles_unicode_decode_error(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(client_mod, "load_dotenv", lambda path=None: None)
     monkeypatch.delenv("AOC_COOKIE", raising=False)

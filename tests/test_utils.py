@@ -54,8 +54,7 @@ def test_create_file_creates_parent_dirs_and_appends(tmp_path: Path) -> None:
 
 
 def test_get_modules_loads_existing_days_and_skips_missing(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     repo_root = tmp_path / "repo"
     year_dir = repo_root / "puzzles" / "2025"
