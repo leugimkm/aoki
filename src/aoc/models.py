@@ -25,7 +25,7 @@ class Data:
 class Puzzle:
     year: str
     day: int
-    solutionns: list[ModuleType] = field(init=False)
+    solutions: list[ModuleType] = field(init=False)
     solution: ModuleType = field(init=False)
 
     def __post_init__(self) -> None:

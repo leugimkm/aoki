@@ -57,7 +57,7 @@ class PuzzleConfig:
     solution_file: Path
     solution_readme: Path
     readme_entry: str
-    puzzle_input: str
+    puzzle_input: Path
     puzzle_readme: Path
 
 
@@ -69,10 +69,8 @@ def puzzle_url(year: int | str, day: int) -> str:
     return AOC_URL.format(year=year, day=day)
 
 
-def puzzle_input(year: int | str, day: int) -> str:
-    return str(DATA_DIR / "{year}" / INPUTS_DIR / "{day:02}.in").format(
-        year=year, day=day
-    )
+def puzzle_input(year: int | str, day: int) -> Path:
+    return DATA_DIR / str(year) / INPUTS_DIR / f"{day:02}.in"
 
 
 def get_puzzle_config(year: int, day: int, title: str = "") -> PuzzleConfig:
