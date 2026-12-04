@@ -78,7 +78,7 @@ def puzzle_input(year: int | str, day: int) -> str:
 def get_puzzle_config(year: int, day: int, title: str = "") -> PuzzleConfig:
     return PuzzleConfig(
         solution_file=PUZZLES_DIR / str(year) / f"day_{day:02}.py",
-        solution_readme=PUZZLES_DIR / "{year}" / README_FILE,
+        solution_readme=PUZZLES_DIR / str(year) / README_FILE,
         readme_entry=README_ENTRY.format(
             day=day, title=title, link=puzzle_url(year, day)
         ),
