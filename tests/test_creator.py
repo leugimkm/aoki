@@ -73,7 +73,9 @@ def test_create_files_creates_all_artifacts(
     assert (
         cfg.puzzle_readme.read_text(encoding="utf-8") == "# Day 1: Historian Hysteria\n"
     )
-    assert cfg.solution_readme.read_text(encoding="utf-8") == cfg.readme_entry
+    expected_readme = f"# Table of Contents\n\n## 2025\n\n{cfg.readme_entry}"
+    assert cfg.solution_readme.read_text(encoding="utf-8") == expected_readme
+    assert cfg.puzzle_tests.read_text(encoding="utf-8") == ""
     assert len(shown) == 5
     assert all(w == 100 for _, w in shown)
 
@@ -128,5 +130,12 @@ def test_puzzle_readme_and_solution_readme_update_behavior(
     fc.puzzle_readme()
     assert cfg.puzzle_readme.read_text(encoding="utf-8") == "updated version\n"
     fc.solution_readme()
+    assert (
+        cfg.solution_readme.read_text(encoding="utf-8")
+        == f"# Table of Contents\n\n## 2025\n\n{cfg.readme_entry}"
+    )
     fc.solution_readme()
-    assert cfg.solution_readme.read_text(encoding="utf-8") == cfg.readme_entry * 2
+    assert (
+        cfg.solution_readme.read_text(encoding="utf-8")
+        == f"# Table of Contents\n\n## 2025\n\n{cfg.readme_entry * 2}"
+    )

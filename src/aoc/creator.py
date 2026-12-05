@@ -35,7 +35,11 @@ class FileCreator:
         show(f"{msg} {created}: {self.config.solution_file}", width=width())
 
     def solution_readme(self) -> None:
-        create_file(self.config.solution_readme, self.config.readme_entry, mode="a")
+        readme = self.config.solution_readme
+        if not readme.exists():
+            header = f"# Table of Contents\n\n## {self.year}\n\n"
+            create_file(readme, content=header, mode="w")
+        create_file(readme, content=self.config.readme_entry, mode="a")
         show("Solution README has been updated!", width=width())
 
     def puzzle_input(self) -> None:
