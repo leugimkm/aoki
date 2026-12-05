@@ -105,9 +105,9 @@ max_day = 12
 ```
 
 You can customize these values to adapt the directory structure and file names
-to your preferences. Note that `src/aoc/config.py` resolves `tests` relative
-to `data` (`data/tests/<year>.in`), and applies `max_day` starting from
-`start_year` (`2025` onward).
+to your preferences. Note that `tests` is resolved relative to `data`
+(`data/tests/<year>.in`), and `max_day` applies starting from `start_year`
+(`2025` onward).
 
 ## Usage
 
