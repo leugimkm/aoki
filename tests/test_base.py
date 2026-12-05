@@ -9,17 +9,16 @@ from aoc.base import parse_args
 def _patch_date_and_constants(
     monkeypatch: pytest.MonkeyPatch,
     today: tuple[int, int] = (2025, 4),
-    classic_start: int = 2015,
-    modern_start: int = 2025,
+    old_start: int = 2015,
+    old_max: int = 25,
+    start: int = 2025,
+    max: int = 12,
 ) -> None:
     monkeypatch.setattr(base_mod, "get_date", lambda: today)
-    monkeypatch.setattr(base_mod, "CLASSIC_START_YEAR", classic_start)
-    monkeypatch.setattr(base_mod, "MODERN_START_YEAR", modern_start)
-    monkeypatch.setattr(
-        base_mod,
-        "max_days_for_year",
-        lambda year: 12 if year >= modern_start else 25,
-    )
+    monkeypatch.setattr(base_mod, "OLD_START_YEAR", old_start)
+    monkeypatch.setattr(base_mod, "OLD_MAX_DAY", old_max)
+    monkeypatch.setattr(base_mod, "START_YEAR", start)
+    monkeypatch.setattr(base_mod, "MAX_DAY", max)
 
 
 def test_parse_args_defaults_from_date(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -40,7 +39,9 @@ def test_parse_args_defaults_from_date(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_parse_args_clamps_default_day_to_modern_year_limit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _patch_date_and_constants(monkeypatch, today=(2025, 20), modern_start=2025)
+    _patch_date_and_constants(
+        monkeypatch, today=(2025, 20), start=2025, max=12
+    )
     monkeypatch.setattr(sys, "argv", ["aoc"])
     args = parse_args()
     assert args.year == 2025
@@ -50,7 +51,9 @@ def test_parse_args_clamps_default_day_to_modern_year_limit(
 def test_parse_args_allows_day_25_for_classic_year(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _patch_date_and_constants(monkeypatch, today=(2025, 1), modern_start=2025)
+    _patch_date_and_constants(
+        monkeypatch, today=(2025, 1), old_max=25, start=2025
+    )
     monkeypatch.setattr(sys, "argv", ["aoc", "2024", "25", "--run"])
     args = parse_args()
     assert args.year == 2024
@@ -61,7 +64,9 @@ def test_parse_args_allows_day_25_for_classic_year(
 def test_parse_args_rejects_day_above_modern_year_limit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _patch_date_and_constants(monkeypatch, today=(2025, 1), modern_start=2025)
+    _patch_date_and_constants(
+        monkeypatch, today=(2025, 1), start=2025, max=12
+    )
     monkeypatch.setattr(sys, "argv", ["aoc", "2025", "13"])
     with pytest.raises(SystemExit) as exc_info:
         parse_args()

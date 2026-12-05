@@ -9,6 +9,7 @@ from types import ModuleType
 
 from bs4 import BeautifulSoup
 from markdownify import markdownify as md
+from prototools import text_align
 
 
 def lazy_factory[T](factory: Callable[[], T]) -> Callable[[], T]:
@@ -25,6 +26,10 @@ def lazy_factory[T](factory: Callable[[], T]) -> Callable[[], T]:
 
 def get_console_width() -> int:
     return get_terminal_size().columns
+
+
+def show(message: str) -> None:
+    text_align(message, width=get_console_width())
 
 
 def get_date() -> tuple[int, int]:

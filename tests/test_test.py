@@ -31,7 +31,7 @@ def _patch_solution_test_env(
         test_mod, "get_modules", lambda year, day, dir, module_path: modules
     )
     monkeypatch.setattr(
-        test_mod, "puzzle_input", lambda year, day: str(input_paths[day])
+        test_mod, "input_file", lambda year, day: str(input_paths[day])
     )
     return input_paths
 

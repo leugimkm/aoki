@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 
 from aoc import creator as creator_mod
-from aoc.creator import FileCreator
+from aoc import utils as utils_mod
+from aoc.creator import CreatorConfig, FileCreator
 
 
 @dataclass
@@ -23,8 +24,49 @@ def _make_config(base: Path) -> DummyPuzzleConfig:
         solution_file=base / "puzzles" / "2025" / "day_01.py",
         puzzle_readme=base / "data" / "2025" / "readmes" / "01.md",
         solution_readme=base / "puzzles" / "2025" / "README.md",
-        readme_entry="- [Day 01: Historian Hysteria](https://adventofcode.com/2025/day/1) ([view solution](day_01.py))\n",
+        readme_entry=(
+            "- [Day 01: Historian Hysteria](https://adventofcode.com/2025/day/1)"
+            " ([view solution](day_01.py))\n"
+        ),
         puzzle_tests=base / "data" / "tests" / "2025.in",
+    )
+
+
+def _patch_ui(
+    monkeypatch: pytest.MonkeyPatch, *, shown: list[str] | None = None
+) -> None:
+    def _fake_show(msg: str) -> None:
+        if shown is not None:
+            shown.append(msg)
+
+    if hasattr(creator_mod, "show"):
+        monkeypatch.setattr(creator_mod, "show", _fake_show)
+    else:
+        monkeypatch.setattr(utils_mod, "show", _fake_show)
+
+
+def test_creator_config_for_puzzle_builds_expected_paths_and_entry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(creator_mod, "PUZZLES_DIR", Path("puzzles"))
+    monkeypatch.setattr(creator_mod, "DATA_DIR", Path("data"))
+    monkeypatch.setattr(creator_mod, "READMES_DIR", Path("readmes"))
+    monkeypatch.setattr(creator_mod, "TESTS_DIR", Path("tests"))
+    monkeypatch.setattr(creator_mod, "README_FILE", "README.md")
+    monkeypatch.setattr(
+        creator_mod,
+        "input_file",
+        lambda y, d: Path("data") / str(y) / "inputs" / f"{d:02}.in",
+    )
+    cfg = CreatorConfig.for_puzzle(2025, 7, title="Bridge Repair")
+    assert cfg.solution_file == Path("puzzles/2025/day_07.py")
+    assert cfg.solution_readme == Path("puzzles/2025/README.md")
+    assert cfg.puzzle_input == Path("data/2025/inputs/07.in")
+    assert cfg.puzzle_readme == Path("data/2025/readmes/07.md")
+    assert cfg.puzzle_tests == Path("data/tests/2025.in")
+    assert cfg.readme_entry == (
+        "- [Day 07: Bridge Repair](https://adventofcode.com/2025/day/7) "
+        "([view solution](day_07.py))\n"
     )
 
 
@@ -34,13 +76,11 @@ def test_post_init_loads_puzzle_config(
     expected_cfg = _make_config(tmp_path)
     received_args: list[tuple[int, int, str]] = []
 
-    def fake_get_puzzle_config(
-        year: int, day: int, title: str = ""
-    ) -> DummyPuzzleConfig:
+    def fake_for_puzzle(year: int, day: int, title: str = "") -> DummyPuzzleConfig:
         received_args.append((year, day, title))
         return expected_cfg
 
-    monkeypatch.setattr(creator_mod, "get_puzzle_config", fake_get_puzzle_config)
+    monkeypatch.setattr(CreatorConfig, "for_puzzle", fake_for_puzzle)
     fc = FileCreator(year=2025, day=1, data="sample", title="Historian Hysteria")
     assert received_args == [(2025, 1, "Historian Hysteria")]
     assert fc.config == expected_cfg
@@ -50,14 +90,9 @@ def test_create_files_creates_all_artifacts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     cfg = _make_config(tmp_path)
-    shown: list[tuple[str, int]] = []
-    monkeypatch.setattr(creator_mod, "get_puzzle_config", lambda *a, **kw: cfg)
-    monkeypatch.setattr(creator_mod, "width", lambda: 100)
-    monkeypatch.setattr(
-        creator_mod,
-        "show",
-        lambda msg, width=80: shown.append((msg, width)),
-    )
+    shown: list[str] = []
+    monkeypatch.setattr(CreatorConfig, "for_puzzle", lambda *a, **kw: cfg)
+    _patch_ui(monkeypatch, shown=shown)
     fc = FileCreator(
         year=2025,
         day=1,
@@ -67,9 +102,7 @@ def test_create_files_creates_all_artifacts(
     )
     fc.create_files()
     assert cfg.puzzle_input.read_text(encoding="utf-8") == "1000\n2000\n"
-    assert (
-        cfg.solution_file.read_text(encoding="utf-8") == creator_mod.SOLUTION_TEMPLATE
-    )
+    assert cfg.solution_file.read_text(encoding="utf-8") == creator_mod.TEMPLATE
     assert (
         cfg.puzzle_readme.read_text(encoding="utf-8") == "# Day 1: Historian Hysteria\n"
     )
@@ -77,7 +110,6 @@ def test_create_files_creates_all_artifacts(
     assert cfg.solution_readme.read_text(encoding="utf-8") == expected_readme
     assert cfg.puzzle_tests.read_text(encoding="utf-8") == ""
     assert len(shown) == 5
-    assert all(w == 100 for _, w in shown)
 
 
 def test_solution_file_does_not_overwrite_existing(
@@ -88,9 +120,8 @@ def test_solution_file_does_not_overwrite_existing(
     custom_code = "def part_one(data):\n    return 42\n"
     cfg.solution_file.write_text(custom_code, encoding="utf-8")
     shown: list[str] = []
-    monkeypatch.setattr(creator_mod, "get_puzzle_config", lambda *a, **kw: cfg)
-    monkeypatch.setattr(creator_mod, "width", lambda: 80)
-    monkeypatch.setattr(creator_mod, "show", lambda msg, width=80: shown.append(msg))
+    monkeypatch.setattr(CreatorConfig, "for_puzzle", lambda *a, **kw: cfg)
+    _patch_ui(monkeypatch, shown=shown)
     fc = FileCreator(year=2025, day=1, data="")
     fc.solution_file()
     assert cfg.solution_file.read_text(encoding="utf-8") == custom_code
@@ -102,9 +133,8 @@ def test_puzzle_tests_creates_empty_file_and_does_not_overwrite_existing(
 ) -> None:
     cfg = _make_config(tmp_path)
     shown: list[str] = []
-    monkeypatch.setattr(creator_mod, "get_puzzle_config", lambda *a, **kw: cfg)
-    monkeypatch.setattr(creator_mod, "width", lambda: 80)
-    monkeypatch.setattr(creator_mod, "show", lambda msg, width=80: shown.append(msg))
+    monkeypatch.setattr(CreatorConfig, "for_puzzle", lambda *a, **kw: cfg)
+    _patch_ui(monkeypatch, shown=shown)
     fc = FileCreator(year=2025, day=1, data="")
     fc.puzzle_tests()
     assert cfg.puzzle_tests.exists()
@@ -120,9 +150,8 @@ def test_puzzle_readme_and_solution_readme_update_behavior(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     cfg = _make_config(tmp_path)
-    monkeypatch.setattr(creator_mod, "get_puzzle_config", lambda *a, **kw: cfg)
-    monkeypatch.setattr(creator_mod, "width", lambda: 80)
-    monkeypatch.setattr(creator_mod, "show", lambda msg, width=80: None)
+    monkeypatch.setattr(CreatorConfig, "for_puzzle", lambda *a, **kw: cfg)
+    _patch_ui(monkeypatch)
     fc = FileCreator(year=2025, day=1, data="", content="first version\n")
     fc.puzzle_readme()
     assert cfg.puzzle_readme.read_text(encoding="utf-8") == "first version\n"

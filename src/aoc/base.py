@@ -1,7 +1,7 @@
 import textwrap
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 
-from .config import CLASSIC_START_YEAR, MODERN_START_YEAR, max_days_for_year
+from .config import MAX_DAY, OLD_MAX_DAY, OLD_START_YEAR, START_YEAR
 from .utils import get_date
 
 
@@ -36,8 +36,8 @@ def _build_parser(
         choices=range(1, max_day + 1),
         help=(
             f"1-{max_day} for {default_year} "
-            f"(1-25 before {MODERN_START_YEAR},"
-            f" 1-12 from {MODERN_START_YEAR}; default: %(default)s)"
+            f"(1-25 before {START_YEAR},"
+            f" 1-12 from {START_YEAR}; default: %(default)s)"
         ),
     )
     actions = parser.add_mutually_exclusive_group()
@@ -88,7 +88,7 @@ def _build_parser(
 
 def parse_args() -> Namespace:
     yy, dd = get_date()
-    years = range(CLASSIC_START_YEAR, max(CLASSIC_START_YEAR, yy) + 1)
+    years = range(OLD_START_YEAR, max(OLD_START_YEAR, yy) + 1)
     default_yy = yy if yy in years else years[-1]
 
     _parser = ArgumentParser(add_help=False)
@@ -96,8 +96,8 @@ def parse_args() -> Namespace:
     _parser.add_argument("day", nargs="?", type=int, default=dd)
     known, _ = _parser.parse_known_args()
 
-    target_year = known.year if known.year in years else default_yy
-    max_day = max_days_for_year(target_year)
+    _year = known.year if known.year in years else default_yy
+    max_day = MAX_DAY if _year >= START_YEAR else OLD_MAX_DAY
     days = range(1, max_day + 1)
     default_dd = dd if dd in days else days[-1]
 

@@ -2,7 +2,7 @@ from collections.abc import Generator
 from dataclasses import dataclass, field
 from types import ModuleType
 
-from .config import MODULE_PATH, PUZZLES_DIR, TEST_FILE, SolutionResult, puzzle_input
+from .config import MODULE_PATH, PUZZLES_DIR, TEST_FILE, Result, input_file
 from .utils import get_data, get_modules
 
 
@@ -12,7 +12,7 @@ class Data:
     dd: int
 
     def day(self, day: int) -> list[str]:
-        return get_data(puzzle_input(self.yy, day))
+        return get_data(input_file(self.yy, day))
 
     def input(self) -> list[str]:
         return self.day(self.dd)
@@ -32,7 +32,7 @@ class Puzzle:
         self.solutions = get_modules(self.year, self.day, str(PUZZLES_DIR), MODULE_PATH)
         self.solution = self.solutions[self.day - 1]
 
-    def _execute(self, module: ModuleType, f: str, data: list[str]) -> SolutionResult:
+    def _execute(self, module: ModuleType, f: str, data: list[str]) -> Result:
         return getattr(module, f)(data)
 
     def _solve(
@@ -41,17 +41,15 @@ class Puzzle:
         data: list[str],
         part_one: str = "part_one",
         part_two: str = "part_two",
-    ) -> tuple[SolutionResult, SolutionResult]:
+    ) -> tuple[Result, Result]:
         return (
             self._execute(solution, part_one, data),
             self._execute(solution, part_two, data),
         )
 
-    def run(self, data: list[str]) -> tuple[SolutionResult, SolutionResult]:
+    def run(self, data: list[str]) -> tuple[Result, Result]:
         return self._solve(self.solution, data)
 
-    def run_all(
-        self, data: Data
-    ) -> Generator[tuple[tuple[SolutionResult, SolutionResult], int]]:
+    def run_all(self, data: Data) -> Generator[tuple[tuple[Result, Result], int]]:
         for i, solution in enumerate(self.solutions, 1):
             yield self._solve(solution, data.day(i)), i

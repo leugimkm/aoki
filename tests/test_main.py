@@ -5,6 +5,7 @@ import pytest
 
 from aoc import __main__ as main_mod
 from aoc import test as test_mod
+from aoc import utils as utils_mod
 from aoc.__main__ import main
 
 
@@ -45,8 +46,7 @@ def _make_args(**overrides: object) -> Namespace:
 
 
 def _patch_main_env(
-    monkeypatch: pytest.MonkeyPatch,
-    args: Namespace,
+    monkeypatch: pytest.MonkeyPatch, args: Namespace
 ) -> dict[str, list[object]]:
     log: dict[str, list[object]] = {
         "shown": [],
@@ -71,26 +71,29 @@ def _patch_main_env(
         log["solvers"].append(s)
         return s
 
+    def fake_show(msg: str) -> None:
+        log["shown"].append(msg)
+
     monkeypatch.setattr(main_mod, "parse_args", lambda: args)
     monkeypatch.setattr(main_mod, "AocClient", fake_client)
     monkeypatch.setattr(main_mod, "PuzzleSolver", fake_solver)
-    monkeypatch.setattr(main_mod, "width", lambda: 100)
-    monkeypatch.setattr(
-        main_mod, "show", lambda msg, width=80: log["shown"].append((msg, width))
-    )
+    if hasattr(main_mod, "show"):
+        monkeypatch.setattr(main_mod, "show", fake_show)
+    else:
+        monkeypatch.setattr(utils_mod, "show", fake_show)
     monkeypatch.setattr(
         main_mod,
-        "download_puzzle_input",
+        "download_input",
         lambda client, year, day: log["downloaded"].append((client, year, day)),
     )
     monkeypatch.setattr(
         main_mod,
-        "create_new_puzzle",
+        "new_puzzle",
         lambda client, year, day: log["created"].append((client, year, day)),
     )
     monkeypatch.setattr(
         main_mod,
-        "update_puzzle_readme",
+        "update_readme",
         lambda client, year, day: log["updated"].append((client, year, day)),
     )
     monkeypatch.setattr(test_mod, "run_suite", lambda: log["suite"].append("ran"))
@@ -100,7 +103,7 @@ def _patch_main_env(
 def test_main_default_runs_solver_run(monkeypatch: pytest.MonkeyPatch) -> None:
     log = _patch_main_env(monkeypatch, _make_args(year=2025, day=3))
     main()
-    assert log["shown"] == [("Puzzle input", 100)]
+    assert log["shown"] == ["Puzzle input"]
     assert len(log["solvers"]) == 1
     solver = log["solvers"][0]
     assert isinstance(solver, FakeSolver)
@@ -112,14 +115,14 @@ def test_main_default_runs_solver_run(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_main_test_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     log = _patch_main_env(monkeypatch, _make_args(test=True))
     main()
-    assert log["shown"] == [("Test", 100)]
+    assert log["shown"] == ["Test"]
     assert log["solvers"][0].calls == ["run_test"]  # type: ignore[attr-defined]
 
 
 def test_main_all_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     log = _patch_main_env(monkeypatch, _make_args(year=2024, all=True))
     main()
-    assert log["shown"] == [("All from 2024", 100)]
+    assert log["shown"] == ["All from 2024"]
     assert log["solvers"][0].calls == ["run_all"]  # type: ignore[attr-defined]
 
 
@@ -134,7 +137,7 @@ def test_main_download_flag(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_main_new_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     log = _patch_main_env(monkeypatch, _make_args(year=2025, day=7, new=True))
     main()
-    assert log["shown"] == [("Creating puzzle 2025 day 07", 100)]
+    assert log["shown"] == ["Creating puzzle 2025 day 07"]
     assert len(log["clients"]) == 1
     assert log["created"] == [(log["clients"][0], 2025, 7)]
 
@@ -142,7 +145,7 @@ def test_main_new_flag(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_main_update_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     log = _patch_main_env(monkeypatch, _make_args(year=2025, day=8, update=True))
     main()
-    assert log["shown"] == [("Updating README for 2025 day 08", 100)]
+    assert log["shown"] == ["Updating README for 2025 day 08"]
     assert len(log["clients"]) == 1
     assert log["updated"] == [(log["clients"][0], 2025, 8)]
 
@@ -150,7 +153,7 @@ def test_main_update_flag(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_main_suite_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     log = _patch_main_env(monkeypatch, _make_args(suite=True))
     main()
-    assert log["shown"] == [("Running test suite", 100)]
+    assert log["shown"] == ["Running test suite"]
     assert log["suite"] == ["ran"]
     assert log["clients"] == []
     assert log["solvers"] == []

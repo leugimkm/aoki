@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from .config import SolutionResult
+from .config import Result
 from .models import Data, Puzzle
 
 
@@ -29,7 +29,7 @@ class PuzzleSolver:
         for (part_one, part_two), day in self.puzzle.run_all(self.data):
             self._show(part_one, part_two, day)
 
-    def _show(self, one: SolutionResult, two: SolutionResult, day: int) -> None:
+    def _show(self, one: Result, two: Result, day: int) -> None:
         print(f"--- AOC {self.year} ... Day {day:02} ---")
         print(f"Part one: {one}")
         print(f"Part two: {two}")

@@ -98,16 +98,16 @@ test_file = test.cover
 readme = README.md
 
 [cli]
-classic_start_year = 2015
-classic_max_day = 25
-modern_start_year = 2025
-modern_max_day = 12
+old_start_year = 2015
+old_max_day = 25
+start_year = 2025
+max_day = 12
 ```
 
 You can customize these values to adapt the directory structure and file names
-to your preferences. Note that src/aoc/config.py resolves `tests` relative
-to `data` (`data/tests/<year>.in`), and applies `modern_max_day` starting from
-`modern_start_year` (`2025` onward).
+to your preferences. Note that `src/aoc/config.py` resolves `tests` relative
+to `data` (`data/tests/<year>.in`), and applies `max_day` starting from
+`start_year` (`2025` onward).
 
 ## Usage
 

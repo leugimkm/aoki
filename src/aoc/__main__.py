@@ -1,11 +1,8 @@
-from prototools.utils import text_align as show
-
 from .base import parse_args
 from .client import AocClient
 from .solver import PuzzleSolver
-from .utils import get_console_width as width
-from .utils import lazy_factory
-from .workflow import create_new_puzzle, download_puzzle_input, update_puzzle_readme
+from .utils import lazy_factory, show
+from .workflow import download_input, new_puzzle, update_readme
 
 
 def main():
@@ -14,26 +11,26 @@ def main():
     get_solver = lazy_factory(lambda: PuzzleSolver(args.year, args.day))
 
     if args.test:
-        show("Test", width=width())
+        show("Test")
         get_solver().run_test()
     elif args.all:
-        show(f"All from {args.year}", width=width())
+        show(f"All from {args.year}")
         get_solver().run_all()
     elif args.download:
-        download_puzzle_input(get_client(), args.year, args.day)
+        download_input(get_client(), args.year, args.day)
     elif args.new:
-        show(f"Creating puzzle {args.year} day {args.day:02d}", width=width())
-        create_new_puzzle(get_client(), args.year, args.day)
+        show(f"Creating puzzle {args.year} day {args.day:02d}")
+        new_puzzle(get_client(), args.year, args.day)
     elif args.update:
-        show(f"Updating README for {args.year} day {args.day:02d}", width=width())
-        update_puzzle_readme(get_client(), args.year, args.day)
+        show(f"Updating README for {args.year} day {args.day:02d}")
+        update_readme(get_client(), args.year, args.day)
     elif args.suite:
         from .test import run_suite
 
-        show("Running test suite", width=width())
+        show("Running test suite")
         run_suite()
     else:
-        show("Puzzle input", width=width())
+        show("Puzzle input")
         get_solver().run()
 
 

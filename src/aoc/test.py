@@ -2,7 +2,7 @@ import unittest
 from collections.abc import Iterator
 from types import ModuleType
 
-from .config import MODULE_PATH, PUZZLES_DIR, TESTS_DIR, puzzle_input
+from .config import DATA_DIR, MODULE_PATH, PUZZLES_DIR, TESTS_DIR, input_file
 from .utils import get_data, get_date, get_modules, get_test
 
 
@@ -11,12 +11,12 @@ class SolutionTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.year, cls.day = get_date()
-        cls.answers = get_test(cls.year, dir=TESTS_DIR)
+        cls.answers = get_test(cls.year, dir=DATA_DIR / TESTS_DIR)
         cls.modules = get_modules(str(cls.year), cls.day, PUZZLES_DIR, MODULE_PATH)
 
     def _iter_day_solutions(self) -> Iterator[tuple[int, ModuleType, list[str]]]:
         for day, module in enumerate(self.modules, 1):
-            data = get_data(puzzle_input(self.year, day))
+            data = get_data(input_file(self.year, day))
             yield day, module, data
 
     def _assert_part(self, part_index: int, attr_name: str) -> None:

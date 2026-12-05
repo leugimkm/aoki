@@ -13,7 +13,7 @@ from .config import (
     RATE_LIMIT,
     REQUEST_TIMEOUT,
     USER_AGENT,
-    puzzle_url,
+    get_url,
 )
 
 
@@ -64,7 +64,7 @@ class AocClient:
             time.sleep(self.backoff * attempt)
 
     def get_input(self, year: int, day: int) -> str | None:
-        return self._fetch(f"{puzzle_url(year, day)}/input")
+        return self._fetch(f"{get_url(year, day)}/input")
 
     def get_html(self, year: int, day: int) -> str | None:
-        return self._fetch(puzzle_url(year, day))
+        return self._fetch(get_url(year, day))

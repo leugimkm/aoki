@@ -1,5 +1,4 @@
 from .client import AocClient
-from .config import get_puzzle_config
 from .creator import FileCreator
 from .utils import (
     create_file,
@@ -22,7 +21,6 @@ __all__ = [
     "get_day",
     "get_dirnames",
     "get_modules",
-    "get_puzzle_config",
     "get_test",
     "get_year",
     "parse",

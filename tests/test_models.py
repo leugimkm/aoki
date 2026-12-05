@@ -26,7 +26,7 @@ def test_data_day_input_and_test(
     test_file.write_text("sample_1\nsample_2\n", encoding="utf-8")
     monkeypatch.setattr(
         models_mod,
-        "puzzle_input",
+        "input_file",
         lambda yy, day: str(input_day_1 if day == 1 else input_day_2),
     )
     monkeypatch.setattr(models_mod, "TEST_FILE", str(test_file))
@@ -62,7 +62,7 @@ def test_puzzle_run_all_yields_results_and_day_indices(
         models_mod, "get_modules", lambda year, day, dirname, module_path: [m1, m2]
     )
     monkeypatch.setattr(
-        models_mod, "puzzle_input", lambda yy, day: str(f1 if day == 1 else f2)
+        models_mod, "input_file", lambda yy, day: str(f1 if day == 1 else f2)
     )
     p = Puzzle(year="2025", day=2)
     data = Data(yy="2025", dd=2)

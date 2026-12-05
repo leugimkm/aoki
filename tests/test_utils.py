@@ -35,6 +35,18 @@ def test_get_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
     assert utils.get_console_width() == 120
 
 
+def test_show(monkeypatch: pytest.MonkeyPatch) -> None:
+    received: list[tuple[str, int]] = []
+
+    def fake_text_align(message: str, *, width: int) -> None:
+        received.append((message, width))
+
+    monkeypatch.setattr(utils, "text_align", fake_text_align)
+    monkeypatch.setattr(utils, "get_console_width", lambda: 100)
+    utils.show("Hello Advent of Code")
+    assert received == [("Hello Advent of Code", 100)]
+
+
 def test_date_helpers(monkeypatch: pytest.MonkeyPatch) -> None:
     class FixedDate(date):
         @classmethod

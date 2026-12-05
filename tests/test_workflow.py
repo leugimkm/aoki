@@ -6,9 +6,9 @@ import pytest
 from aoc import workflow as workflow_mod
 from aoc.workflow import (
     _build_creator,
-    create_new_puzzle,
-    download_puzzle_input,
-    update_puzzle_readme,
+    download_input,
+    new_puzzle,
+    update_readme,
 )
 
 
@@ -90,14 +90,14 @@ def test_create_new_puzzle_opens_browser_by_default(
     monkeypatch.setattr(workflow_mod, "parse", lambda html: ("Title", "Body"))
     monkeypatch.setattr(
         workflow_mod,
-        "puzzle_url",
+        "get_url",
         lambda year, day: f"https://adventofcode.com/{year}/day/{day}",
     )
     monkeypatch.setattr(
         workflow_mod.webbrowser, "open_new_tab", lambda url: opened_urls.append(url)
     )
     client = FakeClient(html="<html/>", puzzle_input="line1\n")
-    create_new_puzzle(client, 2025, 2)  # type: ignore
+    new_puzzle(client, 2025, 2)  # type: ignore
     assert client.calls == [("get_input", 2025, 2), ("get_html", 2025, 2)]
     assert created[0].data == "line1\n"
     assert created[0].actions == ["create_files"]
@@ -123,7 +123,7 @@ def test_create_new_puzzle_skips_browser_when_disabled_and_handles_none(
         workflow_mod.webbrowser, "open_new_tab", lambda url: opened_urls.append(url)
     )
     client = FakeClient(html=None, puzzle_input=None)
-    create_new_puzzle(client, 2025, 3, open_browser=False)  # type: ignore
+    new_puzzle(client, 2025, 3, open_browser=False)  # type: ignore
     assert created[0].data == ""
     assert created[0].actions == ["create_files"]
     assert opened_urls == []
@@ -144,7 +144,7 @@ def test_update_puzzle_readme_calls_creator_puzzle_readme(
     monkeypatch.setattr(workflow_mod, "FileCreator", fake_file_creator)
     monkeypatch.setattr(workflow_mod, "parse", lambda html: ("Day Title", "New MD\n"))
     client = FakeClient(html="<html/>")
-    update_puzzle_readme(client, 2025, 4)  # type: ignore
+    update_readme(client, 2025, 4)  # type: ignore
     assert client.calls == [("get_html", 2025, 4)]
     assert len(created) == 1
     assert created[0].data == ""
@@ -157,9 +157,9 @@ def test_download_puzzle_input_writes_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     target = tmp_path / "05.in"
-    monkeypatch.setattr(workflow_mod, "puzzle_input", lambda year, day: str(target))
+    monkeypatch.setattr(workflow_mod, "input_file", lambda year, day: str(target))
     client = FakeClient(puzzle_input="10\n20\n30\n")
-    download_puzzle_input(client, 2025, 5)  # type: ignore
+    download_input(client, 2025, 5)  # type: ignore
     assert client.calls == [("get_input", 2025, 5)]
     assert target.read_text(encoding="utf-8") == "10\n20\n30\n"
 
@@ -168,8 +168,8 @@ def test_download_puzzle_input_raises_when_none(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        workflow_mod, "puzzle_input", lambda year, day: "/tmp/unused.in"
+        workflow_mod, "input_file", lambda year, day: "/tmp/unused.in"
     )
     client = FakeClient(puzzle_input=None)
     with pytest.raises(ValueError, match="Failed to download puzzle input."):
-        download_puzzle_input(client, 2025, 5)  # type: ignore
+        download_input(client, 2025, 5)  # type: ignore
