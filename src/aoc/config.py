@@ -1,47 +1,106 @@
-from configparser import ConfigParser
+import tomllib
+from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
-from textwrap import dedent
-
-Result = str | int
-
-SETTINGS = Path(__file__).resolve().parents[2] / "settings.ini"
-parser = ConfigParser()
-parser.read(SETTINGS if SETTINGS.exists() else "settings.ini", encoding="utf-8")
-
-OLD_START_YEAR = parser.getint("cli", "old_start_year", fallback=2015)
-OLD_MAX_DAY = parser.getint("cli", "old_max_day", fallback=25)
-START_YEAR = parser.getint("cli", "start_year", fallback=2025)
-MAX_DAY = parser.getint("cli", "max_day", fallback=12)
-USER_AGENT = parser.get("client", "user_agent", fallback="github.com/leugimkm/aoc")
-RATE_LIMIT = parser.getint("client", "rate_limit", fallback=3)
-MAX_RETRIES = parser.getint("client", "retries", fallback=3)
-REQUEST_TIMEOUT = parser.getfloat("client", "timeout", fallback=15.0)
-BACKOFF_FACTOR = parser.getfloat("client", "backoff", fallback=1.0)
-PUZZLES_DIR = Path(parser.get("defaults", "root", fallback="puzzles"))
-DATA_DIR = Path(parser.get("defaults", "data", fallback="data"))
-INPUTS_DIR = Path(parser.get("defaults", "inputs", fallback="inputs"))
-READMES_DIR = Path(parser.get("defaults", "readmes", fallback="readmes"))
-TESTS_DIR = Path(parser.get("defaults", "tests", fallback="tests"))
-TEST_FILE = parser.get("files", "test_file", fallback="test.cover")
-README_FILE = parser.get("files", "readme", fallback="README.md")
-MODULE_PATH = "{year}.day_{day:02}"
-TEMPLATE = dedent("""\
-def _parse(data):
-    return
+from typing import Any
 
 
-def part_one(data):
-    data = _parse(data)
+def _load_defaults() -> dict[str, Any]:
+    template = files("aoc").joinpath("templates", "settings.toml")
+    return tomllib.loads(template.read_text(encoding="utf-8"))
 
 
-def part_two(data):
-    data = _parse(data)
-""")
-README_ENTRY = "- [Day {day:02}: {title}]({link}) ([view solution](day_{day:02}.py))\n"
+@dataclass(frozen=True, slots=True)
+class AocConfig:
+    workspace: Path
+    puzzles_dir: Path
+    data_dir: Path
+    inputs_dir: Path
+    readmes_dir: Path
+    tests_dir: Path
+    test_file: Path
+    readme_file: Path
+    old_start_year: int
+    old_max_day: int
+    start_year: int
+    max_day: int
+    user_agent: str
+    rate_limit: float
+    retries: int
+    timeout: float
+    backoff: float
+
+    @property
+    def sample_file(self) -> Path:
+        return self.workspace / self.test_file
+
+    def get_url(self, year: int, day: int) -> str:
+        return f"https://adventofcode.com/{year}/day/{day}"
+
+    def input_file(self, year: int, day: int) -> Path:
+        return self.data_dir / str(year) / self.inputs_dir / f"{day:02}.in"
+
+    def puzzle_readme(self, year: int, day: int) -> Path:
+        return self.data_dir / str(year) / self.readmes_dir / f"{day:02}.md"
+
+    def solution_file(self, year: int, day: int) -> Path:
+        return self.puzzles_dir / str(year) / f"day_{day:02}.py"
+
+    def solution_readme(self, year: int) -> Path:
+        return self.puzzles_dir / str(year) / self.readme_file
+
+    def expected_answers(self, year: int) -> Path:
+        return self.data_dir / self.tests_dir / f"{year}.in"
+
+    def max_day_for(self, year: int) -> int:
+        return self.max_day if year >= self.start_year else self.old_max_day
 
 
-def get_url(year: int | str, day: int) -> str:
-    return f"https://adventofcode.com/{year}/day/{day}"
+def _workspace_path(workspace: Path, value: str) -> Path:
+    path = (workspace / Path(value).expanduser()).resolve()
+    if not path.is_relative_to(workspace):
+        raise ValueError(f"Path '{value}' resolves outside the workspace.")
+    return path
 
-def input_file(year: int | str, day: int) -> Path:
-    return DATA_DIR / str(year) / INPUTS_DIR / f"{day:02}.in"
+
+def load_config(workspace: Path) -> AocConfig:
+    ws = workspace.resolve()
+    settings_file = ws / ".aoc" / "settings.toml"
+    if not ws.is_dir():
+        raise NotADirectoryError(f"Workspace does not exist: {ws}")
+    if not settings_file.is_file():
+        raise FileNotFoundError(
+            f"Configuration not found: {settings_file}. "
+            "Run 'aoc init' to initialize a workspace."
+        )
+    cfg = {k: v.copy() for k, v in _load_defaults().items()}
+    custom = tomllib.loads(settings_file.read_text(encoding="utf-8"))
+    for section, values in custom.items():
+        if section in cfg and isinstance(values, dict):
+            cfg[section].update(values)
+    defaults, client, files_cfg, cli = (
+        cfg["defaults"],
+        cfg["client"],
+        cfg["files"],
+        cfg["cli"],
+    )
+    _workspace_path(ws, files_cfg["test_file"])
+    return AocConfig(
+        workspace=ws,
+        puzzles_dir=_workspace_path(ws, defaults["root"]),
+        data_dir=_workspace_path(ws, defaults["data"]),
+        inputs_dir=Path(defaults["inputs"]),
+        readmes_dir=Path(defaults["readmes"]),
+        tests_dir=Path(defaults["tests"]),
+        test_file=Path(files_cfg["test_file"]),
+        readme_file=Path(files_cfg["readme"]),
+        old_start_year=cli["old_start_year"],
+        old_max_day=cli["old_max_day"],
+        start_year=cli["start_year"],
+        max_day=cli["max_day"],
+        user_agent=client["user_agent"],
+        rate_limit=client["rate_limit"],
+        retries=client["retries"],
+        timeout=client["timeout"],
+        backoff=client["backoff"],
+    )

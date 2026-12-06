@@ -1,18 +1,23 @@
 from dataclasses import dataclass, field
 from pathlib import Path
+from textwrap import dedent
+from typing import Self
 
-from .config import (
-    DATA_DIR,
-    PUZZLES_DIR,
-    README_ENTRY,
-    README_FILE,
-    READMES_DIR,
-    TEMPLATE,
-    TESTS_DIR,
-    get_url,
-    input_file,
-)
+from .config import AocConfig
 from .utils import create_file, show
+
+TEMPLATE = dedent("""\
+def _parse(data):
+    return
+
+
+def part_one(data):
+    data = _parse(data)
+
+
+def part_two(data):
+    data = _parse(data)
+""")
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,31 +30,37 @@ class CreatorConfig:
     puzzle_tests: Path
 
     @classmethod
-    def for_puzzle(cls, year: int, day: int, title: str = "") -> "CreatorConfig":
-        year_ = str(year)
+    def for_puzzle(
+        cls, config: AocConfig, year: int, day: int, title: str = ""
+    ) -> Self:
         return cls(
-            solution_file=PUZZLES_DIR / year_ / f"day_{day:02}.py",
-            solution_readme=PUZZLES_DIR / year_ / README_FILE,
-            readme_entry=README_ENTRY.format(
-                day=day, title=title, link=get_url(year, day)
+            solution_file=config.solution_file(year, day),
+            solution_readme=config.solution_readme(year),
+            readme_entry=(
+                f"- [Day {day:02}: {title}]"
+                f"({config.get_url(year, day)}) "
+                f"([view solution](day_{day:02}.py))\n"
             ),
-            puzzle_input=input_file(year, day),
-            puzzle_readme=DATA_DIR / year_ / READMES_DIR / f"{day:02}.md",
-            puzzle_tests=DATA_DIR / TESTS_DIR / f"{year}.in",
+            puzzle_input=config.input_file(year, day),
+            puzzle_readme=config.puzzle_readme(year, day),
+            puzzle_tests=config.expected_answers(year),
         )
 
 
 @dataclass
 class FileCreator:
+    config: AocConfig
     year: int
     day: int
     data: str
     title: str = ""
     content: str = ""
-    config: CreatorConfig = field(init=False)
+    paths: CreatorConfig = field(init=False)
 
     def __post_init__(self) -> None:
-        self.config = CreatorConfig.for_puzzle(self.year, self.day, self.title)
+        self.paths = CreatorConfig.for_puzzle(
+            self.config, self.year, self.day, self.title
+        )
 
     def _create_if_missing(self, path: Path, content: str, label: str) -> None:
         if path.exists():
@@ -66,23 +77,23 @@ class FileCreator:
         self.puzzle_tests()
 
     def solution_file(self) -> None:
-        self._create_if_missing(self.config.solution_file, TEMPLATE, "Solution file")
+        self._create_if_missing(self.paths.solution_file, TEMPLATE, "Solution file")
 
     def puzzle_tests(self) -> None:
-        self._create_if_missing(self.config.puzzle_tests, "", "Puzzle tests file")
+        self._create_if_missing(self.paths.puzzle_tests, "", "Puzzle tests file")
 
     def solution_readme(self) -> None:
-        readme = self.config.solution_readme
+        readme = self.paths.solution_readme
         if not readme.exists():
             header = f"# Table of Contents\n\n## {self.year}\n\n"
             create_file(readme, content=header, mode="w")
-        create_file(readme, content=self.config.readme_entry, mode="a")
+        create_file(readme, content=self.paths.readme_entry, mode="a")
         show("Solution README has been updated!")
 
     def puzzle_input(self) -> None:
-        create_file(self.config.puzzle_input, content=self.data)
+        create_file(self.paths.puzzle_input, content=self.data)
         show("Puzzle input file has been downloaded!")
 
     def puzzle_readme(self) -> None:
-        create_file(self.config.puzzle_readme, content=self.content, mode="w")
+        create_file(self.paths.puzzle_readme, content=self.content, mode="w")
         show("Puzzle README has been created/updated!")

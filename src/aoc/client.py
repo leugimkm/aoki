@@ -2,58 +2,46 @@ import os
 import time
 import urllib.error
 import urllib.request
-from collections import deque
 from dataclasses import dataclass, field
 
-from dotenv import find_dotenv, load_dotenv
+from dotenv import load_dotenv
 
-from .config import (
-    BACKOFF_FACTOR,
-    MAX_RETRIES,
-    RATE_LIMIT,
-    REQUEST_TIMEOUT,
-    USER_AGENT,
-    get_url,
-)
+from .config import AocConfig
 
 
 @dataclass
 class AocClient:
-    limit: int = RATE_LIMIT
-    retries: int = MAX_RETRIES
-    backoff: float = BACKOFF_FACTOR
-    timeout: float = REQUEST_TIMEOUT
-    req_t: deque[float] = field(default_factory=deque, init=False)
-    session_cookie: str = field(init=False)
+    config: AocConfig
+    req_t: float = field(default=0.0, init=False)
+    session_cookie: str = field(default="", init=False)
 
     def __post_init__(self) -> None:
-        load_dotenv(find_dotenv())
+        load_dotenv(self.config.workspace / ".env")
         self.session_cookie = os.getenv("AOC_COOKIE", "")
         if not self.session_cookie:
             print("Warning: AOC_COOKIE is not set.")
 
     def _limiter(self) -> None:
         now = time.monotonic()
-        self.req_t.append(now)
-        while len(self.req_t) > self.limit:
-            self.req_t.popleft()
-        if len(self.req_t) == self.limit and now - self.req_t[0] < self.limit:
-            time.sleep(self.limit - (now - self.req_t[0]))
+        if self.req_t:
+            remaining = self.config.rate_limit - (now - self.req_t)
+            if remaining > 0:
+                time.sleep(remaining)
+                now = time.monotonic()
+        self.req_t = now
 
     def _build_request(self, endpoint: str) -> urllib.request.Request:
-        req = urllib.request.Request(endpoint)
+        headers = {"User-Agent": self.config.user_agent}
         if self.session_cookie:
-            req.add_header("Cookie", f"session={self.session_cookie}")
-        req.add_header("User-Agent", USER_AGENT)
-        return req
+            headers["Cookie"] = f"session={self.session_cookie}"
+        return urllib.request.Request(endpoint, headers=headers)
 
     def _fetch(self, endpoint: str) -> str | None:
-        attempts = max(1, self.retries)
         req = self._build_request(endpoint)
-        for attempt in range(1, attempts + 1):
+        for attempt in range(self.config.retries + 1):
             self._limiter()
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as res:
+                with urllib.request.urlopen(req, timeout=self.config.timeout) as res:
                     return res.read().decode("utf-8")
             except urllib.error.HTTPError as e:
                 print(f"HTTP error {e.code}: {e.reason}")
@@ -61,10 +49,12 @@ class AocClient:
                 print(f"Network error: {e.reason}")
             except UnicodeDecodeError as e:
                 print(f"Decode error: {e}")
-            time.sleep(self.backoff * attempt)
+            if attempt < self.config.retries:
+                time.sleep(self.config.backoff * (attempt + 1))
+        return None
 
     def get_input(self, year: int, day: int) -> str | None:
-        return self._fetch(f"{get_url(year, day)}/input")
+        return self._fetch(self.config.get_url(year, day) + "/input")
 
     def get_html(self, year: int, day: int) -> str | None:
-        return self._fetch(get_url(year, day))
+        return self._fetch(self.config.get_url(year, day))
