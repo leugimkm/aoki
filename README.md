@@ -24,7 +24,8 @@ Before getting started, make sure you have:
 
 - **Python** installed (compatible with the version specified in `pyproject.toml`).
 - **[uv](https://docs.astral.sh/uv/)** installed.
-- An **Advent of Code** account.
+- An [Advent of Code](https://adventofcode.com) account.
+- A valid Advent of Code session cookie for downloading inputs.
 
 ### Clone the repository
 
@@ -130,8 +131,8 @@ Run the main script to initialize puzzle files and directories:
 uv run aoc -n
 ```
 
-[!NOTE]
-
+> [!NOTE]
+>
 > Initializing a puzzle:
 >
 > - Creates `puzzles/<year>/day_<DD>.py` only if it does not already exist.
@@ -191,7 +192,7 @@ Expected answers for each year are stored in `data/tests/<year>.in`, with one
 line per puzzle using `|` to separate `part_one` and `part_two`:
 
 ```text
-<part_one_answer> | <part_one_answer>
+<part_one_answer> | <part_two_answer>
 ```
 
 Example:
@@ -212,17 +213,17 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 ## Command reference
 
-|                  Command | Description                             |
-| -----------------------: | :-------------------------------------- |
-|        `uv run aoc init` | Initialize workspace and `.aoc` config  |
-|          `uv run aoc -n` | Initialize puzzles and download inputs  |
-|          `uv run aoc -u` | Update or regenerate puzzle README file |
-|          `uv run aoc -t` | Run using sample data                   |
-|          `uv run aoc -r` | Run using downloaded input              |
-|          `uv run aoc -d` | Download puzzle input                   |
-|          `uv run aoc -a` | Run all available solutions             |
-|          `uv run aoc -s` | Run test suite                          |
-| `uv run aoc <yyyy> <dd>` | Run a specific puzzle (year and day)    |
+|                  Command | Description                               |
+| -----------------------: | :---------------------------------------- |
+|        `uv run aoc init` | Initialize workspace and `.aoc` config    |
+|          `uv run aoc -n` | Initialize puzzle file and download input |
+|          `uv run aoc -u` | Update or regenerate puzzle README file   |
+|          `uv run aoc -t` | Run using sample data                     |
+|          `uv run aoc -r` | Run using downloaded input                |
+|          `uv run aoc -d` | Download puzzle input                     |
+|          `uv run aoc -a` | Run all available solutions               |
+|          `uv run aoc -s` | Run test suite                            |
+| `uv run aoc <yyyy> <dd>` | Run a specific puzzle (year and day)      |
 
 ## Project Structure
 
