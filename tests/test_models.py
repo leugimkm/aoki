@@ -1,70 +1,96 @@
+import sys
 from pathlib import Path
 from types import ModuleType
+from typing import cast
 
 import pytest
 
-from aoc import models as models_mod
+from aoc.config import AocConfig
 from aoc.models import Data, Puzzle
 
 
-def _make_solution_module(name: str, p1: int | str, p2: int | str) -> ModuleType:
-    mod = ModuleType(name)
-    mod.part_one = lambda data, v=p1: v  # type: ignore
-    mod.part_two = lambda data, v=p2: v  # type: ignore
-    return mod
+def _write_solution(cfg: AocConfig, year: int, day: int, body: str) -> Path:
+    year_pkg_dir = cfg.puzzles_dir / str(year)
+    year_pkg_dir.mkdir(parents=True, exist_ok=True)
+    (year_pkg_dir / "__init__.py").touch(exist_ok=True)
+    sol_path = year_pkg_dir / f"day_{day:02}.py"
+    sol_path.write_text(body, encoding="utf-8")
+    return sol_path
 
 
-def test_data_day_input_and_test(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def _clear_year_modules(year: int, max_day: int) -> None:
+    sys.modules.pop(str(year), None)
+    for d in range(1, max_day + 1):
+        sys.modules.pop(f"{year}.day_{d:02}", None)
+
+
+def test_data_reads_day_input_and_sample_file(aoc_config: AocConfig) -> None:
+    day1_input = aoc_config.input_file(2025, 1)
+    day2_input = aoc_config.input_file(2025, 2)
+    day1_input.parent.mkdir(parents=True, exist_ok=True)
+    day1_input.write_text("line1\nline2\n", encoding="utf-8")
+    day2_input.write_text("other\n", encoding="utf-8")
+    aoc_config.sample_file.write_text("sample_a\nsample_b\n", encoding="utf-8")
+    data = Data(config=aoc_config, year=cast(int, "2025"), day=1)
+    assert data.year == 2025
+    assert data.input() == ["line1", "line2"]
+    assert data.day_data(2) == ["other"]
+    assert data.test() == ["sample_a", "sample_b"]
+
+
+def test_puzzle_loads_solutions_runs_single_and_runs_all_in_order(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    input_day_1 = tmp_path / "2025" / "inputs" / "01.in"
-    input_day_2 = tmp_path / "2025" / "inputs" / "02.in"
-    test_file = tmp_path / "test.cover"
-    input_day_1.parent.mkdir(parents=True, exist_ok=True)
-    input_day_1.write_text("a\nb\n", encoding="utf-8")
-    input_day_2.write_text("c\n", encoding="utf-8")
-    test_file.write_text("sample_1\nsample_2\n", encoding="utf-8")
-    monkeypatch.setattr(
-        models_mod,
-        "input_file",
-        lambda yy, day: str(input_day_1 if day == 1 else input_day_2),
+    _write_solution(
+        aoc_config,
+        2025,
+        2,
+        "def part_one(data):\n    return f'd2p1:{len(data)}'\n\n"
+        "def part_two(data):\n    return f'd2p2:{len(data)}'\n",
     )
-    monkeypatch.setattr(models_mod, "TEST_FILE", str(test_file))
-    d = Data(yy="2025", dd=1)
-    assert d.day(1) == ["a", "b"]
-    assert d.input() == ["a", "b"]
-    assert d.day(2) == ["c"]
-    assert d.test() == ["sample_1", "sample_2"]
-
-
-def test_puzzle_post_init_and_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    m1 = _make_solution_module("2025.day_01", 10, 20)
-    m2 = _make_solution_module("2025.day_02", 30, 40)
-    monkeypatch.setattr(
-        models_mod, "get_modules", lambda year, day, dirname, module_path: [m1, m2]
+    _write_solution(
+        aoc_config,
+        2025,
+        1,
+        "def part_one(data):\n    return sum(int(x) for x in data)\n\n"
+        "def part_two(data):\n    return sum(int(x) * 2 for x in data)\n",
     )
-    p = Puzzle(year="2025", day=2)
-    assert p.solutions == [m1, m2]
-    assert p.solution is m2
-    assert p.run(["line1"]) == (30, 40)
+    aoc_config.input_file(2025, 1).parent.mkdir(parents=True, exist_ok=True)
+    aoc_config.input_file(2025, 1).write_text("2\n3\n", encoding="utf-8")
+    aoc_config.input_file(2025, 2).write_text("10\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    _clear_year_modules(2025, aoc_config.max_day_for(2025))
+    data = Data(config=aoc_config, year=2025, day=1)
+    puzzle = Puzzle(config=aoc_config, year=cast(int, "2025"), day=1)
+    assert puzzle.year == 2025
+    assert sorted(puzzle.solutions) == [1, 2]
+    assert isinstance(puzzle.solution, ModuleType)
+    assert puzzle.run(data.input()) == (5, 10)
+    all_results = list(puzzle.run_all(data.day_data))
+    assert all_results == [((5, 10), 1), (("d2p1:1", "d2p2:1"), 2)]
 
 
-def test_puzzle_run_all_yields_results_and_day_indices(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_puzzle_raises_when_day_solution_is_missing(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    m1 = _make_solution_module("2025.day_01", "p1_d1", "p2_d1")
-    m2 = _make_solution_module("2025.day_02", "p1_d2", "p2_d2")
-    f1 = tmp_path / "01.in"
-    f2 = tmp_path / "02.in"
-    f1.write_text("d1\n", encoding="utf-8")
-    f2.write_text("d2\n", encoding="utf-8")
-    monkeypatch.setattr(
-        models_mod, "get_modules", lambda year, day, dirname, module_path: [m1, m2]
+    _write_solution(
+        aoc_config,
+        2025,
+        1,
+        "def part_one(data):\n    return 1\n\ndef part_two(data):\n    return 2\n",
     )
-    monkeypatch.setattr(
-        models_mod, "input_file", lambda yy, day: str(f1 if day == 1 else f2)
-    )
-    p = Puzzle(year="2025", day=2)
-    data = Data(yy="2025", dd=2)
-    results = list(p.run_all(data))
-    assert results == [(("p1_d1", "p2_d1"), 1), (("p1_d2", "p2_d2"), 2)]
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    _clear_year_modules(2025, aoc_config.max_day_for(2025))
+    with pytest.raises(FileNotFoundError, match="Solution not found"):
+        Puzzle(config=aoc_config, year=2025, day=4)
+
+
+def test_puzzle_raises_attribute_error_when_part_is_missing(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_solution(aoc_config, 2025, 1, "def part_one(data):\n    return 1\n")
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    _clear_year_modules(2025, aoc_config.max_day_for(2025))
+    puzzle = Puzzle(config=aoc_config, year=2025, day=1)
+    with pytest.raises(AttributeError, match="part_two"):
+        puzzle.run(["1"])

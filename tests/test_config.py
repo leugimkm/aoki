@@ -6,47 +6,24 @@ from aoc import config as config_mod
 from aoc.config import AocConfig, load_config
 
 
-def _make_config(workspace: Path) -> AocConfig:
-    return AocConfig(
-        workspace=workspace,
-        puzzles_dir=workspace / "puzzles",
-        data_dir=workspace / "data",
-        inputs_dir=Path("inputs"),
-        readmes_dir=Path("readmes"),
-        tests_dir=Path("tests"),
-        test_file=Path("test.cover"),
-        readme_file=Path("README.md"),
-        old_start_year=2015,
-        old_max_day=25,
-        start_year=2025,
-        max_day=12,
-        user_agent="test-agent/1.0",
-        rate_limit=1.0,
-        retries=3,
-        timeout=15.0,
-        backoff=1.0,
-    )
-
-
-def test_aoc_config_paths_and_helpers(tmp_path: Path) -> None:
-    cfg = _make_config(tmp_path)
-    assert cfg.sample_file == tmp_path / "test.cover"
-    assert cfg.get_url(2025, 3) == "https://adventofcode.com/2025/day/3"
-    assert cfg.input_file(2025, 3) == tmp_path / "data" / "2025" / "inputs" / "03.in"
+def test_aoc_config_paths_and_helpers(aoc_config: AocConfig) -> None:
+    ws = aoc_config.workspace
+    assert aoc_config.sample_file == ws / "test.cover"
+    assert aoc_config.get_url(2025, 3) == "https://adventofcode.com/2025/day/3"
+    assert aoc_config.input_file(2025, 3) == ws / "data" / "2025" / "inputs" / "03.in"
     assert (
-        cfg.puzzle_readme(2025, 3) == tmp_path / "data" / "2025" / "readmes" / "03.md"
+        aoc_config.puzzle_readme(2025, 3) == ws / "data" / "2025" / "readmes" / "03.md"
     )
-    assert cfg.solution_file(2025, 3) == tmp_path / "puzzles" / "2025" / "day_03.py"
-    assert cfg.solution_readme(2025) == tmp_path / "puzzles" / "2025" / "README.md"
-    assert cfg.expected_answers(2025) == tmp_path / "data" / "tests" / "2025.in"
+    assert aoc_config.solution_file(2025, 3) == ws / "puzzles" / "2025" / "day_03.py"
+    assert aoc_config.solution_readme(2025) == ws / "puzzles" / "2025" / "README.md"
+    assert aoc_config.expected_answers(2025) == ws / "data" / "tests" / "2025.in"
 
 
-def test_aoc_config_max_day_for_year(tmp_path: Path) -> None:
-    cfg = _make_config(tmp_path)
-    assert cfg.max_day_for(2015) == 25
-    assert cfg.max_day_for(2024) == 25
-    assert cfg.max_day_for(2025) == 12
-    assert cfg.max_day_for(2026) == 12
+def test_aoc_config_max_day_for_year(aoc_config: AocConfig) -> None:
+    assert aoc_config.max_day_for(2015) == 25
+    assert aoc_config.max_day_for(2024) == 25
+    assert aoc_config.max_day_for(2025) == 12
+    assert aoc_config.max_day_for(2026) == 12
 
 
 def test_load_config_errors_when_missing_workspace_or_settings(
@@ -149,8 +126,7 @@ def test_load_config_rejects_path_outside_workspace(
     ws = tmp_path / "workspace"
     (ws / ".aoc").mkdir(parents=True)
     (ws / ".aoc" / "settings.toml").write_text(
-        '[defaults]\nroot = "../outside"\n',
-        encoding="utf-8",
+        '[defaults]\nroot = "../outside"\n', encoding="utf-8"
     )
     with pytest.raises(ValueError, match="outside the workspace"):
         load_config(ws)

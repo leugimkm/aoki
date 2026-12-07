@@ -1,159 +1,171 @@
+import sys
 from argparse import Namespace
-from dataclasses import dataclass, field
+from types import SimpleNamespace
 
 import pytest
 
 from aoc import __main__ as main_mod
 from aoc import test as test_mod
-from aoc import utils as utils_mod
-from aoc.__main__ import main
+from aoc.config import AocConfig
 
 
-@dataclass
-class FakeClient:
-    id: int
-
-
-@dataclass
-class FakeSolver:
-    year: int
-    day: int
-    calls: list[str] = field(default_factory=list)
-
-    def run(self) -> None:
-        self.calls.append("run")
-
-    def run_test(self) -> None:
-        self.calls.append("run_test")
-
-    def run_all(self) -> None:
-        self.calls.append("run_all")
-
-
-def _make_args(**overrides: object) -> Namespace:
-    defaults: dict[str, object] = {
+def _ns(**overrides: object) -> Namespace:
+    base = {
         "year": 2025,
-        "day": 3,
-        "test": False,
-        "all": False,
-        "download": False,
+        "day": 1,
         "new": False,
+        "run": False,
+        "all": False,
+        "test": False,
+        "download": False,
         "update": False,
         "suite": False,
     }
-    defaults.update(overrides)
-    return Namespace(**defaults)
+    base.update(overrides)
+    return Namespace(**base)
 
 
-def _patch_main_env(
-    monkeypatch: pytest.MonkeyPatch, args: Namespace
-) -> dict[str, list[object]]:
-    log: dict[str, list[object]] = {
-        "shown": [],
-        "clients": [],
-        "solvers": [],
-        "downloaded": [],
-        "created": [],
-        "updated": [],
-        "suite": [],
-    }
-    client_seq = 0
+def test_main_init_command_initializes_workspace(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shown: list[str] = []
+    calls: list[str] = []
 
-    def fake_client() -> FakeClient:
-        nonlocal client_seq
-        client_seq += 1
-        c = FakeClient(id=client_seq)
-        log["clients"].append(c)
-        return c
+    class FakeWorkspace:
+        def init(self) -> AocConfig:
+            calls.append("init")
+            return aoc_config
 
-    def fake_solver(year: int, day: int) -> FakeSolver:
-        s = FakeSolver(year=year, day=day)
-        log["solvers"].append(s)
-        return s
+    monkeypatch.setattr(sys, "argv", ["aoc", "init"])
+    monkeypatch.setattr(main_mod, "parse_init", lambda: calls.append("parse_init"))
+    monkeypatch.setattr(main_mod, "Workspace", FakeWorkspace)
+    monkeypatch.setattr(main_mod, "show", shown.append)
+    main_mod.main()
+    assert calls == ["parse_init", "init"]
+    assert shown == [f"Workspace initialized: {aoc_config.workspace}"]
 
-    def fake_show(msg: str) -> None:
-        log["shown"].append(msg)
 
-    monkeypatch.setattr(main_mod, "parse_args", lambda: args)
-    monkeypatch.setattr(main_mod, "AocClient", fake_client)
-    monkeypatch.setattr(main_mod, "PuzzleSolver", fake_solver)
-    if hasattr(main_mod, "show"):
-        monkeypatch.setattr(main_mod, "show", fake_show)
-    else:
-        monkeypatch.setattr(utils_mod, "show", fake_show)
+def test_main_default_runs_solver_once_and_does_not_create_client(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    events: list[str] = []
+
+    class FakeWorkspace:
+        @classmethod
+        def discover(cls):
+            events.append("discover")
+            return cls()
+
+        def load(self) -> AocConfig:
+            events.append("load")
+            return aoc_config
+
+    class FakeClient:
+        def __init__(self, config: AocConfig) -> None:
+            events.append("client_init")
+
+    class FakeSolver:
+        def __init__(self, config: AocConfig, year: int, day: int) -> None:
+            events.append(f"solver_init:{year}:{day}")
+
+        def run(self) -> None:
+            events.append("solver_run")
+
+    monkeypatch.setattr(sys, "argv", ["aoc"])
+    monkeypatch.setattr(main_mod, "Workspace", FakeWorkspace)
+    monkeypatch.setattr(main_mod, "parse_args", lambda c: _ns(year=2025, day=3))
+    monkeypatch.setattr(main_mod, "AocClient", FakeClient)
+    monkeypatch.setattr(main_mod, "PuzzleSolver", FakeSolver)
+    monkeypatch.setattr(main_mod, "show", lambda msg: events.append(f"show:{msg}"))
+    main_mod.main()
+    assert events == [
+        "discover",
+        "load",
+        "show:Puzzle input",
+        "solver_init:2025:3",
+        "solver_run",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("flag", "workflow_name", "expected_msg"),
+    [
+        ("download", "download_input", None),
+        ("new", "new_puzzle", "Creating puzzle 2025 day 02"),
+        ("update", "update_readme", "Updating README for 2025 day 02"),
+    ],
+)
+def test_main_client_workflows(
+    aoc_config: AocConfig,
+    monkeypatch: pytest.MonkeyPatch,
+    flag: str,
+    workflow_name: str,
+    expected_msg: str | None,
+) -> None:
+    shown: list[str] = []
+    calls: list[tuple[AocConfig, object, int, int]] = []
+    fake_client = SimpleNamespace(name="client")
+
+    class FakeWorkspace:
+        @classmethod
+        def discover(cls):
+            return cls()
+
+        def load(self) -> AocConfig:
+            return aoc_config
+
+    def _fake_workflow(config: AocConfig, client: object, year: int, day: int) -> None:
+        calls.append((config, client, year, day))
+
+    monkeypatch.setattr(sys, "argv", ["aoc"])
+    monkeypatch.setattr(main_mod, "Workspace", FakeWorkspace)
     monkeypatch.setattr(
-        main_mod,
-        "download_input",
-        lambda client, year, day: log["downloaded"].append((client, year, day)),
+        main_mod, "parse_args", lambda c: _ns(year=2025, day=2, **{flag: True})
     )
-    monkeypatch.setattr(
-        main_mod,
-        "new_puzzle",
-        lambda client, year, day: log["created"].append((client, year, day)),
-    )
-    monkeypatch.setattr(
-        main_mod,
-        "update_readme",
-        lambda client, year, day: log["updated"].append((client, year, day)),
-    )
-    monkeypatch.setattr(test_mod, "run_suite", lambda: log["suite"].append("ran"))
-    return log
+    monkeypatch.setattr(main_mod, "AocClient", lambda c: fake_client)
+    monkeypatch.setattr(main_mod, workflow_name, _fake_workflow)
+    monkeypatch.setattr(main_mod, "show", shown.append)
+    main_mod.main()
+    assert calls == [(aoc_config, fake_client, 2025, 2)]
+    assert shown == ([expected_msg] if expected_msg else [])
 
 
-def test_main_default_runs_solver_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(year=2025, day=3))
-    main()
-    assert log["shown"] == ["Puzzle input"]
-    assert len(log["solvers"]) == 1
-    solver = log["solvers"][0]
-    assert isinstance(solver, FakeSolver)
-    assert (solver.year, solver.day) == (2025, 3)
-    assert solver.calls == ["run"]
-    assert log["clients"] == []
+def test_main_test_all_and_suite_flags(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    actions: list[str] = []
+    suite_configs: list[AocConfig] = []
 
+    class FakeWorkspace:
+        @classmethod
+        def discover(cls):
+            return cls()
 
-def test_main_test_flag(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(test=True))
-    main()
-    assert log["shown"] == ["Test"]
-    assert log["solvers"][0].calls == ["run_test"]  # type: ignore[attr-defined]
+        def load(self) -> AocConfig:
+            return aoc_config
 
+    class FakeSolver:
+        def __init__(self, config: AocConfig, year: int, day: int) -> None:
+            pass
 
-def test_main_all_flag(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(year=2024, all=True))
-    main()
-    assert log["shown"] == ["All from 2024"]
-    assert log["solvers"][0].calls == ["run_all"]  # type: ignore[attr-defined]
+        def run_test(self) -> None:
+            actions.append("run_test")
 
+        def run_all(self) -> None:
+            actions.append("run_all")
 
-def test_main_download_flag(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(year=2025, day=6, download=True))
-    main()
-    assert len(log["clients"]) == 1
-    assert log["downloaded"] == [(log["clients"][0], 2025, 6)]
-    assert log["solvers"] == []
-
-
-def test_main_new_flag(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(year=2025, day=7, new=True))
-    main()
-    assert log["shown"] == ["Creating puzzle 2025 day 07"]
-    assert len(log["clients"]) == 1
-    assert log["created"] == [(log["clients"][0], 2025, 7)]
-
-
-def test_main_update_flag(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(year=2025, day=8, update=True))
-    main()
-    assert log["shown"] == ["Updating README for 2025 day 08"]
-    assert len(log["clients"]) == 1
-    assert log["updated"] == [(log["clients"][0], 2025, 8)]
-
-
-def test_main_suite_flag(monkeypatch: pytest.MonkeyPatch) -> None:
-    log = _patch_main_env(monkeypatch, _make_args(suite=True))
-    main()
-    assert log["shown"] == ["Running test suite"]
-    assert log["suite"] == ["ran"]
-    assert log["clients"] == []
-    assert log["solvers"] == []
+    monkeypatch.setattr(sys, "argv", ["aoc"])
+    monkeypatch.setattr(main_mod, "Workspace", FakeWorkspace)
+    monkeypatch.setattr(main_mod, "PuzzleSolver", FakeSolver)
+    monkeypatch.setattr(test_mod, "run_suite", lambda c: suite_configs.append(c))
+    monkeypatch.setattr(main_mod, "show", lambda msg: actions.append(msg))
+    monkeypatch.setattr(main_mod, "parse_args", lambda c: _ns(test=True))
+    main_mod.main()
+    monkeypatch.setattr(main_mod, "parse_args", lambda c: _ns(all=True, year=2025))
+    main_mod.main()
+    monkeypatch.setattr(main_mod, "parse_args", lambda c: _ns(suite=True))
+    main_mod.main()
+    assert "Test" in actions and "run_test" in actions
+    assert "All from 2025" in actions and "run_all" in actions
+    assert "Running test suite" in actions
+    assert suite_configs == [aoc_config]

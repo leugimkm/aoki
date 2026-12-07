@@ -1,12 +1,22 @@
 import textwrap
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 
-from .config import MAX_DAY, OLD_MAX_DAY, OLD_START_YEAR, START_YEAR
+from .config import AocConfig
 from .utils import get_date
+
+_ACTIONS: tuple[tuple[str, str, str, str], ...] = (
+    ("-n", "--new", "new", "Create puzzle files, download input, and open puzzle page"),
+    ("-r", "--run", "run", "Run the solution using downloaded input"),
+    ("-a", "--all", "all", "Run all available solutions"),
+    ("-t", "--test", "test", "Run the solution using sample data"),
+    ("-d", "--download", "download", "Download puzzle input"),
+    ("-u", "--update", "update", "Update or regenerate puzzle README file"),
+    ("-s", "--suite", "suite", "Run the full test suite"),
+)
 
 
 def _build_parser(
-    years: range, default_year: int, max_day: int, default_day: int
+    config: AocConfig, years: range, default_year: int, max_day: int, default_day: int
 ) -> ArgumentParser:
     parser = ArgumentParser(
         prog="aoc",
@@ -18,7 +28,6 @@ def _build_parser(
                 A simple CLI tool to manage and run Advent of Code solutions.
             """
         ),
-        epilog="",
     )
     parser.add_argument(
         "year",
@@ -36,75 +45,37 @@ def _build_parser(
         choices=range(1, max_day + 1),
         help=(
             f"1-{max_day} for {default_year} "
-            f"(1-25 before {START_YEAR},"
-            f" 1-12 from {START_YEAR}; default: %(default)s)"
+            f"(1-{config.old_max_day} before {config.start_year}, "
+            f"1-{config.max_day} from {config.start_year}; default: %(default)s)"
         ),
     )
-    actions = parser.add_mutually_exclusive_group()
-    actions.add_argument(
-        "-n",
-        "--new",
-        action="store_true",
-        help="Create puzzle files, download input, and open puzzle page",
-    )
-    actions.add_argument(
-        "-r",
-        "--run",
-        action="store_true",
-        help="Run the solution using downloaded input",
-    )
-    actions.add_argument(
-        "-a",
-        "--all",
-        action="store_true",
-        help="Run all available solutions",
-    )
-    actions.add_argument(
-        "-t",
-        "--test",
-        action="store_true",
-        help="Run the solution using sample data",
-    )
-    actions.add_argument(
-        "-d",
-        "--download",
-        action="store_true",
-        help="Download puzzle input",
-    )
-    actions.add_argument(
-        "-u",
-        "--update",
-        action="store_true",
-        help="Update or regenerate puzzle README file",
-    )
-    actions.add_argument(
-        "-s",
-        "--suite",
-        action="store_true",
-        help="Run the full unittest suite",
-    )
+    group = parser.add_mutually_exclusive_group()
+    for short, long, dest, help_text in _ACTIONS:
+        group.add_argument(short, long, dest=dest, action="store_true", help=help_text)
     return parser
 
 
-def parse_args() -> Namespace:
-    yy, dd = get_date()
-    years = range(OLD_START_YEAR, max(OLD_START_YEAR, yy) + 1)
-    default_yy = yy if yy in years else years[-1]
+def parse_init() -> Namespace:
+    parser = ArgumentParser(prog="aoc")
+    parser.add_argument("command", choices=["init"])
+    return parser.parse_args()
 
-    _parser = ArgumentParser(add_help=False)
-    _parser.add_argument("year", nargs="?", type=int, default=default_yy)
-    _parser.add_argument("day", nargs="?", type=int, default=dd)
-    known, _ = _parser.parse_known_args()
 
-    _year = known.year if known.year in years else default_yy
-    max_day = MAX_DAY if _year >= START_YEAR else OLD_MAX_DAY
-    days = range(1, max_day + 1)
-    default_dd = dd if dd in days else days[-1]
-
+def parse_args(config: AocConfig) -> Namespace:
+    current_year, current_day = get_date()
+    years = range(config.old_start_year, max(config.old_start_year, current_year) + 1)
+    default_year = current_year if current_year in years else years[-1]
+    pre_parser = ArgumentParser(add_help=False)
+    pre_parser.add_argument("year", nargs="?", type=int, default=default_year)
+    known, _ = pre_parser.parse_known_args()
+    target_year = known.year if known.year in years else default_year
+    max_day = config.max_day_for(target_year)
+    default_day = current_day if 1 <= current_day <= max_day else max_day
     parser = _build_parser(
+        config,
         years=years,
-        default_year=default_yy,
+        default_year=default_year,
         max_day=max_day,
-        default_day=default_dd,
+        default_day=default_day,
     )
     return parser.parse_args()

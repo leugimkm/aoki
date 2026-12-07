@@ -1,16 +1,16 @@
 from collections.abc import Callable
 
-from .config import Result
-from .models import Data, Puzzle
+from .config import AocConfig
+from .models import Data, Puzzle, Result
 
 
 class PuzzleSolver:
-    def __init__(self, year: int, day: int) -> None:
+    def __init__(self, config: AocConfig, year: int, day: int) -> None:
+        self.config = config
         self.year = year
         self.day = day
-        year_str = str(year)
-        self.puzzle = Puzzle(year_str, day)
-        self.data = Data(year_str, day)
+        self.puzzle = Puzzle(config, year, day)
+        self.data = Data(config, year, day)
 
     def _run_with(
         self, dataset: Callable[[], list[str]], day: int | None = None
@@ -26,7 +26,7 @@ class PuzzleSolver:
         self._run_with(self.data.test)
 
     def run_all(self) -> None:
-        for (part_one, part_two), day in self.puzzle.run_all(self.data):
+        for (part_one, part_two), day in self.puzzle.run_all(self.data.day_data):
             self._show(part_one, part_two, day)
 
     def _show(self, one: Result, two: Result, day: int) -> None:

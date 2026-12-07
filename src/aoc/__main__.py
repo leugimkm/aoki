@@ -1,14 +1,25 @@
-from .base import parse_args
+import sys
+
+from .base import parse_args, parse_init
 from .client import AocClient
 from .solver import PuzzleSolver
 from .utils import lazy_factory, show
 from .workflow import download_input, new_puzzle, update_readme
+from .workspace import Workspace
 
 
 def main():
-    args = parse_args()
-    get_client = lazy_factory(AocClient)
-    get_solver = lazy_factory(lambda: PuzzleSolver(args.year, args.day))
+    if len(sys.argv) > 1 and sys.argv[1] == "init":
+        parse_init()
+        config = Workspace().init()
+        show(f"Workspace initialized: {config.workspace}")
+        return
+
+    workspace = Workspace.discover()
+    config = workspace.load()
+    args = parse_args(config)
+    get_client = lazy_factory(lambda: AocClient(config))
+    get_solver = lazy_factory(lambda: PuzzleSolver(config, args.year, args.day))
 
     if args.test:
         show("Test")
@@ -17,18 +28,18 @@ def main():
         show(f"All from {args.year}")
         get_solver().run_all()
     elif args.download:
-        download_input(get_client(), args.year, args.day)
+        download_input(config, get_client(), args.year, args.day)
     elif args.new:
         show(f"Creating puzzle {args.year} day {args.day:02d}")
-        new_puzzle(get_client(), args.year, args.day)
+        new_puzzle(config, get_client(), args.year, args.day)
     elif args.update:
         show(f"Updating README for {args.year} day {args.day:02d}")
-        update_readme(get_client(), args.year, args.day)
+        update_readme(config, get_client(), args.year, args.day)
     elif args.suite:
         from .test import run_suite
 
         show("Running test suite")
-        run_suite()
+        run_suite(config)
     else:
         show("Puzzle input")
         get_solver().run()

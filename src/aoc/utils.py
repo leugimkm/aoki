@@ -11,6 +11,8 @@ from bs4 import BeautifulSoup
 from markdownify import markdownify as md
 from prototools import text_align
 
+from .config import AocConfig
+
 
 def lazy_factory[T](factory: Callable[[], T]) -> Callable[[], T]:
     instance: T | None = None
@@ -53,23 +55,20 @@ def get_data(filename: str | Path) -> list[str]:
     return Path(filename).read_text(encoding="utf-8").splitlines()
 
 
-def get_test(year: int | str, dir: str | Path) -> list[tuple[str, ...]]:
-    return [tuple(s.split(" | ")) for s in get_data(Path(dir) / f"{year}.in")]
+def get_test(year: int | str, config: AocConfig) -> list[tuple[str, ...]]:
+    return [tuple(s.split(" | ")) for s in get_data(config.expected_answers(int(year)))]
 
 
-def get_modules(
-    year: str | int, days: int, dir: str | Path, module_path: str
-) -> list[ModuleType]:
-    base_dir = Path(__file__).resolve().parents[2] / dir
-    root = str(base_dir)
+def get_modules(year: str | int, days: int, config: AocConfig) -> dict[int, ModuleType]:
+    root = str(config.puzzles_dir)
     if root not in sys.path:
         sys.path.insert(0, root)
-    modules: list[ModuleType] = []
+    modules: dict[int, ModuleType] = {}
     for day in range(1, days + 1):
-        module_file = base_dir / str(year) / f"day_{day:02}.py"
-        if not module_file.exists():
-            continue
-        modules.append(import_module(module_path.format(year=year, day=day)))
+        module_file = config.solution_file(int(year), day)
+        if module_file.is_file():
+            module_name = f"{year}.day_{day:02}"
+            modules[day] = import_module(module_name)
     return modules
 
 

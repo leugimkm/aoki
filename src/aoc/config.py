@@ -5,9 +5,14 @@ from pathlib import Path
 from typing import Any
 
 
+def default_settings_text() -> str:
+    return (
+        files("aoc").joinpath("templates", "settings.toml").read_text(encoding="utf-8")
+    )
+
+
 def _load_defaults() -> dict[str, Any]:
-    template = files("aoc").joinpath("templates", "settings.toml")
-    return tomllib.loads(template.read_text(encoding="utf-8"))
+    return tomllib.loads(default_settings_text())
 
 
 @dataclass(frozen=True, slots=True)

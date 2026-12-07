@@ -36,7 +36,7 @@ cd aoc
 > [!NOTE]
 > The `data/` directory is linked as a private Git submodule containing
 > inputs, readmes and expected answers.
-> 
+>
 > For external contributors or personal use, `data/` will be empty upon cloning.
 > Once you configure your session cookie, running `uv run aoc -n` will
 > automatically generate `data/<year>/inputs/`, `data/<year>/readmes/`,
@@ -49,6 +49,15 @@ Install and synchronize the project dependencies:
 
 ```sh
 uv sync
+```
+
+### Initialize the workspace
+
+Initialize the workspace structure (`.aoc/settings.toml`, `.env`, `test.cover`,
+`puzzles/`, and `data/` subdirectories):
+
+```sh
+uv run aoc init
 ```
 
 ### Configure your session cookie
@@ -73,41 +82,43 @@ AOC_COOKIE="...your session cookie"
 
 ### Configuration
 
-Paths, client behavior, and CLI bounds are defined in `settings.ini` and loaded
-by `src/aoc/config.py`.
+Workspace paths, client behavior, and CLI bounds are loaded as an immutable
+`AocConfig` by `src/aoc/config.py` from `.aoc/settings.toml` (merged with
+package defaults).
 
 Default configuration:
 
-```ini
+```toml
 [defaults]
-root = puzzles
-data = data
-inputs = inputs
-readmes = readmes
-tests = tests
-
-[client]
-user_agent = github.com/leugimkm/aoc
-rate_limit = 3
-retries = 3
-timeout = 15.0
-backoff = 1.0
+root = "puzzles"
+data = "data"
+inputs = "inputs"
+readmes = "readmes"
+tests = "tests"
 
 [files]
-test_file = test.cover
-readme = README.md
+test_file = "test.cover"
+readme = "README.md"
 
 [cli]
 old_start_year = 2015
 old_max_day = 25
 start_year = 2025
 max_day = 12
+
+[client]
+user_agent = "[github.com/leugimkm/aoc](https://github.com/leugimkm/aoc)"
+rate_limit = 3.0
+retries = 3
+timeout = 15.0
+backoff = 1.0
 ```
 
 You can customize these values to adapt the directory structure and file names
-to your preferences. Note that `tests` is resolved relative to `data`
-(`data/tests/<year>.in`), and `max_day` applies starting from `start_year`
-(`2025` onward).
+within the workspace (paths resolving outside the workspace are rejected). Note
+that `tests` is resolved relative to data (`data/tests/<year>.in`), solution
+modules live under `puzzles/<year>/day_<DD>.py`, and `max_day` applies starting
+from `start_year` (`2025` onward).
 
 ## Usage
 
@@ -120,8 +131,9 @@ uv run aoc -n
 ```
 
 [!NOTE]
+
 > Initializing a puzzle:
-> 
+>
 > - Creates `puzzles/<year>/day_<DD>.py` only if it does not already exist.
 > - Creates `data/tests/<year>.in` as an empty file only if it does not already exist, preserving existing expected answers.
 > - Writes or updates `data/<year>/inputs/<DD>.in` and `data/<year>/readmes/<DD>.md`.
@@ -146,8 +158,8 @@ def part_two(data):
 
 #### Run using sample data
 
-Create a `test.cover` file (configured via `files.test_file` in `settings.ini`)
-in the repository root containing the sample input, then execute:
+Add sample input to `test.cover` (configured via `files.test_file` in
+`.aoc/settings.toml`) at the workspace root, then execute:
 
 ```sh
 uv run aoc -t
@@ -189,8 +201,8 @@ Example:
 10 | 20
 ```
 
-Add your expected answers to `data/tests/<year>.in` and run the test suite to
-validate puzzle solutions;
+Add your expected answers to `data/tests/<year>.in` and run the verification
+suite to validate puzzle solutions;
 
 ```sh
 uv run aoc -s
@@ -202,6 +214,7 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 |                  Command | Description                             |
 | -----------------------: | :-------------------------------------- |
+|        `uv run aoc init` | Initialize workspace and `.aoc` config  |
 |          `uv run aoc -n` | Initialize puzzles and download inputs  |
 |          `uv run aoc -u` | Update or regenerate puzzle README file |
 |          `uv run aoc -t` | Run using sample data                   |
@@ -264,7 +277,8 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │       ├── solver.py
 │       ├── test.py
 │       ├── utils.py
-│       └── workflow.py
+│       ├── workflow.py
+│       └── workspace.py
 ├── LICENSE
 ├── main.py
 ├── pyproject.toml
@@ -281,7 +295,8 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   ├── test_solver.py
 │   ├── test_test.py
 │   ├── test_utils.py
-│   └── test_workflow.py
+│   ├── test_workflow.py
+│   └── test_workspace.py
 └── uv.lock
 ```
 

@@ -1,4 +1,5 @@
 import os
+import sys
 from datetime import date
 from pathlib import Path
 from types import ModuleType
@@ -6,6 +7,7 @@ from types import ModuleType
 import pytest
 
 from aoc import utils
+from aoc.config import AocConfig
 
 
 def test_lazy_factory() -> None:
@@ -17,9 +19,7 @@ def test_lazy_factory() -> None:
         return {"count": calls}
 
     get_value = utils.lazy_factory(factory)
-    first = get_value()
-    second = get_value()
-
+    first, second = get_value(), get_value()
     assert calls == 1
     assert first is second
     assert first == {"count": 1}
@@ -31,7 +31,6 @@ def test_get_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
         "get_terminal_size",
         lambda *args, **kwargs: os.terminal_size((120, 40)),
     )
-
     assert utils.get_console_width() == 120
 
 
@@ -67,12 +66,12 @@ def test_get_dirnames(tmp_path: Path) -> None:
     assert sorted(dirs) == ["2024", "2025"]
 
 
-def test_get_data_and_get_test(tmp_path: Path) -> None:
-    tests_dir = tmp_path / "tests"
-    tests_dir.mkdir()
-    (tests_dir / "2024.in").write_text("142 | 281\n10 | 20\n", encoding="utf-8")
-    assert utils.get_data(tests_dir / "2024.in") == ["142 | 281", "10 | 20"]
-    assert utils.get_test(2024, tests_dir) == [("142", "281"), ("10", "20")]
+def test_get_data_and_get_test(aoc_config: AocConfig) -> None:
+    tests_file = aoc_config.expected_answers(2024)
+    tests_file.parent.mkdir(parents=True)
+    tests_file.write_text("142 | 281\n10 | 20\n", encoding="utf-8")
+    assert utils.get_data(tests_file) == ["142 | 281", "10 | 20"]
+    assert utils.get_test(2024, aoc_config) == [("142", "281"), ("10", "20")]
 
 
 def test_create_file_creates_parent_dirs_and_appends(tmp_path: Path) -> None:
@@ -83,21 +82,20 @@ def test_create_file_creates_parent_dirs_and_appends(tmp_path: Path) -> None:
 
 
 def test_get_modules_loads_existing_days_and_skips_missing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo_root = tmp_path / "repo"
-    year_dir = repo_root / "puzzles" / "2025"
+    year_dir = aoc_config.puzzles_dir / "2025"
     year_dir.mkdir(parents=True)
+    (year_dir / "__init__.py").touch()
     (year_dir / "day_01.py").write_text("VALUE = 10\n", encoding="utf-8")
     (year_dir / "day_03.py").write_text("VALUE = 30\n", encoding="utf-8")
-    fake_utils_file = repo_root / "src" / "aoc" / "utils.py"
-    fake_utils_file.parent.mkdir(parents=True)
-    fake_utils_file.touch()
-    monkeypatch.setattr(utils, "__file__", str(fake_utils_file))
-    loaded: list[ModuleType] = utils.get_modules(
-        2025, 4, "puzzles", "{year}.day_{day:02}"
-    )
-    assert [m.VALUE for m in loaded] == [10, 30]
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.delitem(sys.modules, "2025", raising=False)
+    monkeypatch.delitem(sys.modules, "2025.day_01", raising=False)
+    monkeypatch.delitem(sys.modules, "2025.day_03", raising=False)
+    loaded: dict[int, ModuleType] = utils.get_modules(2025, 4, aoc_config)
+    assert sorted(loaded) == [1, 3]
+    assert [loaded[d].VALUE for d in sorted(loaded)] == [10, 30]
 
 
 HTML_PART_ONE = """
@@ -170,9 +168,7 @@ def test_parse_puzzle_both_parts() -> None:
     ],
 )
 def test_parse_puzzle_edge_cases(
-    invalid_html: str,
-    expected_title: str,
-    expected_md: str,
+    invalid_html: str, expected_title: str, expected_md: str
 ) -> None:
     title, markdown = utils.parse(invalid_html)
     assert title == expected_title

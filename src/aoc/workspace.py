@@ -1,12 +1,11 @@
-from importlib.resources import files
 from pathlib import Path
 from typing import Self
 
-from .config import AocConfig, load_config
+from .config import AocConfig, default_settings_text, load_config
 
 
 class Workspace:
-    def __init__(self, root: Path | None = None):
+    def __init__(self, root: Path | None = None) -> None:
         self.root = (root or Path.cwd()).resolve()
 
     @property
@@ -25,20 +24,16 @@ class Workspace:
         if self.initialized:
             raise FileExistsError(f"Workspace already initialized: {self.root}")
         self.config_file.parent.mkdir(parents=True, exist_ok=True)
-        template = (
-            files("aoc")
-            .joinpath("templates", "settings.toml")
-            .read_text(encoding="utf-8")
-        )
-        self.config_file.write_text(template, encoding="utf-8")
+        self.config_file.write_text(default_settings_text(), encoding="utf-8")
         config = self.load()
-        for path in (
+        for directory in (
             config.puzzles_dir,
-            config.data_dir / config.inputs_dir,
-            config.data_dir / config.readmes_dir,
-            config.data_dir / config.tests_dir,
+            *(
+                config.data_dir / subdir
+                for subdir in (config.inputs_dir, config.readmes_dir, config.tests_dir)
+            ),
         ):
-            path.mkdir(parents=True, exist_ok=True)
+            directory.mkdir(parents=True, exist_ok=True)
         self.env_file.touch(exist_ok=True)
         config.sample_file.touch(exist_ok=True)
         return config

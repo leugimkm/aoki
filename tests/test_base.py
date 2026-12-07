@@ -1,76 +1,77 @@
 import sys
+from collections.abc import Callable
 
 import pytest
 
 from aoc import base as base_mod
-from aoc.base import parse_args
+from aoc.base import parse_args, parse_init
+from aoc.config import AocConfig
 
 
-def _patch_date_and_constants(
-    monkeypatch: pytest.MonkeyPatch,
-    today: tuple[int, int] = (2025, 4),
-    old_start: int = 2015,
-    old_max: int = 25,
-    start: int = 2025,
-    max: int = 12,
+def _set_argv(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
+    monkeypatch.setattr(sys, "argv", ["aoc", *args])
+
+
+def _set_today(monkeypatch: pytest.MonkeyPatch, year: int = 2026, day: int = 6) -> None:
+    monkeypatch.setattr(base_mod, "get_date", lambda: (year, day))
+
+
+def test_parse_init_accepts_init_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    _set_argv(monkeypatch, "init")
+    args = parse_init()
+    assert args.command == "init"
+
+
+@pytest.mark.parametrize("bad_args", [(), ("other",), ("init", "extra")])
+def test_parse_init_rejects_invalid_args(
+    monkeypatch: pytest.MonkeyPatch, bad_args: tuple[str, ...]
 ) -> None:
-    monkeypatch.setattr(base_mod, "get_date", lambda: today)
-    monkeypatch.setattr(base_mod, "OLD_START_YEAR", old_start)
-    monkeypatch.setattr(base_mod, "OLD_MAX_DAY", old_max)
-    monkeypatch.setattr(base_mod, "START_YEAR", start)
-    monkeypatch.setattr(base_mod, "MAX_DAY", max)
+    _set_argv(monkeypatch, *bad_args)
+    with pytest.raises(SystemExit):
+        parse_init()
 
 
-def test_parse_args_defaults_from_date(monkeypatch: pytest.MonkeyPatch) -> None:
-    _patch_date_and_constants(monkeypatch, today=(2025, 4))
-    monkeypatch.setattr(sys, "argv", ["aoc"])
-    args = parse_args()
-    assert args.year == 2025
-    assert args.day == 4
-    assert args.new is False
-    assert args.run is False
-    assert args.all is False
-    assert args.test is False
-    assert args.download is False
-    assert args.update is False
-    assert args.suite is False
-
-
-def test_parse_args_clamps_default_day_to_modern_year_limit(
-    monkeypatch: pytest.MonkeyPatch,
+def test_parse_args_uses_defaults_from_today(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _patch_date_and_constants(
-        monkeypatch, today=(2025, 20), start=2025, max=12
+    _set_today(monkeypatch, year=2026, day=6)
+    _set_argv(monkeypatch)
+    args = parse_args(aoc_config)
+    assert args.year == 2026
+    assert args.day == 6
+    assert not any(
+        getattr(args, flag)
+        for flag in ("new", "run", "all", "test", "download", "update", "suite")
     )
-    monkeypatch.setattr(sys, "argv", ["aoc"])
-    args = parse_args()
-    assert args.year == 2025
+
+
+def test_parse_args_clamps_default_day_to_year_max_day(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _set_today(monkeypatch, year=2026, day=20)
+    _set_argv(monkeypatch)
+    args = parse_args(aoc_config)
+    assert args.year == 2026
     assert args.day == 12
 
 
-def test_parse_args_allows_day_25_for_classic_year(
-    monkeypatch: pytest.MonkeyPatch,
+def test_parse_args_respects_older_year_max_day_of_25(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _patch_date_and_constants(
-        monkeypatch, today=(2025, 1), old_max=25, start=2025
-    )
-    monkeypatch.setattr(sys, "argv", ["aoc", "2024", "25", "--run"])
-    args = parse_args()
-    assert args.year == 2024
+    _set_today(monkeypatch, year=2026, day=1)
+    _set_argv(monkeypatch, "2020", "25")
+    args = parse_args(aoc_config)
+    assert args.year == 2020
     assert args.day == 25
-    assert args.run is True
 
 
-def test_parse_args_rejects_day_above_modern_year_limit(
-    monkeypatch: pytest.MonkeyPatch,
+def test_parse_args_rejects_day_above_max_for_selected_year(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _patch_date_and_constants(
-        monkeypatch, today=(2025, 1), start=2025, max=12
-    )
-    monkeypatch.setattr(sys, "argv", ["aoc", "2025", "13"])
-    with pytest.raises(SystemExit) as exc_info:
-        parse_args()
-    assert exc_info.value.code == 2
+    _set_today(monkeypatch, year=2026, day=1)
+    _set_argv(monkeypatch, "2026", "13")
+    with pytest.raises(SystemExit):
+        parse_args(aoc_config)
 
 
 @pytest.mark.parametrize(
@@ -92,20 +93,34 @@ def test_parse_args_rejects_day_above_modern_year_limit(
         ("--suite", "suite"),
     ],
 )
-def test_parse_args_action_flags(
-    monkeypatch: pytest.MonkeyPatch, flag: str, attr: str
+def test_parse_args_sets_action_flags(
+    make_config: Callable[..., AocConfig],
+    monkeypatch: pytest.MonkeyPatch,
+    flag: str,
+    attr: str,
 ) -> None:
-    _patch_date_and_constants(monkeypatch, today=(2025, 2))
-    monkeypatch.setattr(sys, "argv", ["aoc", "2025", "2", flag])
-    args = parse_args()
+    cfg = make_config()
+    _set_today(monkeypatch, year=2026, day=6)
+    _set_argv(monkeypatch, "2025", "4", flag)
+    args = parse_args(cfg)
+    assert args.year == 2025
+    assert args.day == 4
     assert getattr(args, attr) is True
 
 
-def test_parse_args_mutually_exclusive_flags_fail(
-    monkeypatch: pytest.MonkeyPatch,
+def test_parse_args_rejects_mutually_exclusive_flags(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _patch_date_and_constants(monkeypatch, today=(2025, 2))
-    monkeypatch.setattr(sys, "argv", ["aoc", "--run", "--test"])
-    with pytest.raises(SystemExit) as exc_info:
-        parse_args()
-    assert exc_info.value.code == 2
+    _set_today(monkeypatch, year=2026, day=6)
+    _set_argv(monkeypatch, "--run", "--test")
+    with pytest.raises(SystemExit):
+        parse_args(aoc_config)
+
+
+def test_parse_args_rejects_invalid_year(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _set_today(monkeypatch, year=2026, day=6)
+    _set_argv(monkeypatch, "2010")
+    with pytest.raises(SystemExit):
+        parse_args(aoc_config)

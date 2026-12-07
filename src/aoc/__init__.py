@@ -1,4 +1,5 @@
 from .client import AocClient
+from .config import AocConfig, load_config
 from .creator import FileCreator
 from .utils import (
     create_file,
@@ -14,6 +15,7 @@ from .utils import (
 
 __all__ = [
     "AocClient",
+    "AocConfig",
     "FileCreator",
     "create_file",
     "get_data",
@@ -23,6 +25,7 @@ __all__ = [
     "get_modules",
     "get_test",
     "get_year",
+    "load_config",
     "parse",
 ]
 

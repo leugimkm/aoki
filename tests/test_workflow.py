@@ -1,9 +1,11 @@
 from dataclasses import dataclass, field
-from pathlib import Path
+from typing import cast
 
 import pytest
 
 from aoc import workflow as workflow_mod
+from aoc.client import AocClient
+from aoc.config import AocConfig
 from aoc.workflow import (
     _build_creator,
     download_input,
@@ -29,6 +31,7 @@ class FakeClient:
 
 @dataclass
 class FakeCreator:
+    config: AocConfig
     year: int
     day: int
     data: str
@@ -43,15 +46,24 @@ class FakeCreator:
         self.actions.append("puzzle_readme")
 
 
+def _as_client(fake: FakeClient) -> AocClient:
+    return cast(AocClient, fake)
+
+
 def test_build_creator_parses_html_and_passes_fields(
-    monkeypatch: pytest.MonkeyPatch,
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     created: list[FakeCreator] = []
 
     def fake_file_creator(
-        year: int, day: int, data: str, title: str = "", content: str = ""
+        config: AocConfig,
+        year: int,
+        day: int,
+        data: str,
+        title: str = "",
+        content: str = "",
     ) -> FakeCreator:
-        c = FakeCreator(year, day, data, title=title, content=content)
+        c = FakeCreator(config, year, day, data, title=title, content=content)
         created.append(c)
         return c
 
@@ -62,10 +74,11 @@ def test_build_creator_parses_html_and_passes_fields(
         lambda html: ("Historian Hysteria", "# Day 1: Historian Hysteria\n"),
     )
     client = FakeClient(html="<article>...</article>")
-    creator = _build_creator(client, 2025, 1, data="input_data")  # type: ignore
+    creator = _build_creator(aoc_config, _as_client(client), 2025, 1, data="input_data")
     assert client.calls == [("get_html", 2025, 1)]
     assert len(created) == 1
     assert creator is created[0]
+    assert creator.config is aoc_config
     assert creator.year == 2025
     assert creator.day == 1
     assert creator.data == "input_data"
@@ -74,46 +87,51 @@ def test_build_creator_parses_html_and_passes_fields(
 
 
 def test_create_new_puzzle_opens_browser_by_default(
-    monkeypatch: pytest.MonkeyPatch,
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     opened_urls: list[str] = []
     created: list[FakeCreator] = []
 
     def fake_file_creator(
-        year: int, day: int, data: str, title: str = "", content: str = ""
+        config: AocConfig,
+        year: int,
+        day: int,
+        data: str,
+        title: str = "",
+        content: str = "",
     ) -> FakeCreator:
-        c = FakeCreator(year, day, data, title=title, content=content)
+        c = FakeCreator(config, year, day, data, title=title, content=content)
         created.append(c)
         return c
 
     monkeypatch.setattr(workflow_mod, "FileCreator", fake_file_creator)
     monkeypatch.setattr(workflow_mod, "parse", lambda html: ("Title", "Body"))
     monkeypatch.setattr(
-        workflow_mod,
-        "get_url",
-        lambda year, day: f"https://adventofcode.com/{year}/day/{day}",
-    )
-    monkeypatch.setattr(
         workflow_mod.webbrowser, "open_new_tab", lambda url: opened_urls.append(url)
     )
     client = FakeClient(html="<html/>", puzzle_input="line1\n")
-    new_puzzle(client, 2025, 2)  # type: ignore
+    new_puzzle(aoc_config, _as_client(client), 2025, 2)
     assert client.calls == [("get_input", 2025, 2), ("get_html", 2025, 2)]
     assert created[0].data == "line1\n"
     assert created[0].actions == ["create_files"]
-    assert opened_urls == ["https://adventofcode.com/2025/day/2"]
+    assert opened_urls == [aoc_config.get_url(2025, 2)]
 
 
 def test_create_new_puzzle_skips_browser_when_disabled_and_handles_none(
-    monkeypatch: pytest.MonkeyPatch,
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     opened_urls: list[str] = []
     created: list[FakeCreator] = []
 
     def fake_file_creator(
-        year: int, day: int, data: str, title: str = "", content: str = ""
+        config: AocConfig,
+        year: int,
+        day: int,
+        data: str,
+        title: str = "",
+        content: str = "",
     ) -> FakeCreator:
-        c = FakeCreator(year, day, data, title=title, content=content)
+        c = FakeCreator(config, year, day, data, title=title, content=content)
         created.append(c)
         return c
 
@@ -123,28 +141,33 @@ def test_create_new_puzzle_skips_browser_when_disabled_and_handles_none(
         workflow_mod.webbrowser, "open_new_tab", lambda url: opened_urls.append(url)
     )
     client = FakeClient(html=None, puzzle_input=None)
-    new_puzzle(client, 2025, 3, open_browser=False)  # type: ignore
+    new_puzzle(aoc_config, _as_client(client), 2025, 3, open_browser=False)
     assert created[0].data == ""
     assert created[0].actions == ["create_files"]
     assert opened_urls == []
 
 
 def test_update_puzzle_readme_calls_creator_puzzle_readme(
-    monkeypatch: pytest.MonkeyPatch,
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     created: list[FakeCreator] = []
 
     def fake_file_creator(
-        year: int, day: int, data: str, title: str = "", content: str = ""
+        config: AocConfig,
+        year: int,
+        day: int,
+        data: str,
+        title: str = "",
+        content: str = "",
     ) -> FakeCreator:
-        c = FakeCreator(year, day, data, title=title, content=content)
+        c = FakeCreator(config, year, day, data, title=title, content=content)
         created.append(c)
         return c
 
     monkeypatch.setattr(workflow_mod, "FileCreator", fake_file_creator)
     monkeypatch.setattr(workflow_mod, "parse", lambda html: ("Day Title", "New MD\n"))
     client = FakeClient(html="<html/>")
-    update_readme(client, 2025, 4)  # type: ignore
+    update_readme(aoc_config, _as_client(client), 2025, 4)
     assert client.calls == [("get_html", 2025, 4)]
     assert len(created) == 1
     assert created[0].data == ""
@@ -153,23 +176,15 @@ def test_update_puzzle_readme_calls_creator_puzzle_readme(
     assert created[0].actions == ["puzzle_readme"]
 
 
-def test_download_puzzle_input_writes_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    target = tmp_path / "05.in"
-    monkeypatch.setattr(workflow_mod, "input_file", lambda year, day: str(target))
+def test_download_puzzle_input_writes_file(aoc_config: AocConfig) -> None:
     client = FakeClient(puzzle_input="10\n20\n30\n")
-    download_input(client, 2025, 5)  # type: ignore
+    download_input(aoc_config, _as_client(client), 2025, 5)
+    target = aoc_config.input_file(2025, 5)
     assert client.calls == [("get_input", 2025, 5)]
     assert target.read_text(encoding="utf-8") == "10\n20\n30\n"
 
 
-def test_download_puzzle_input_raises_when_none(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        workflow_mod, "input_file", lambda year, day: "/tmp/unused.in"
-    )
+def test_download_puzzle_input_raises_when_none(aoc_config: AocConfig) -> None:
     client = FakeClient(puzzle_input=None)
     with pytest.raises(ValueError, match="Failed to download puzzle input."):
-        download_input(client, 2025, 5)  # type: ignore
+        download_input(aoc_config, _as_client(client), 2025, 5)

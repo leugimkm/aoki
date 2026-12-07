@@ -1,32 +1,8 @@
-from pathlib import Path
-
 import pytest
 
 from aoc import creator as creator_mod
 from aoc.config import AocConfig
 from aoc.creator import TEMPLATE, CreatorConfig, FileCreator
-
-
-def _make_config(workspace: Path) -> AocConfig:
-    return AocConfig(
-        workspace=workspace,
-        puzzles_dir=workspace / "puzzles",
-        data_dir=workspace / "data",
-        inputs_dir=Path("inputs"),
-        readmes_dir=Path("readmes"),
-        tests_dir=Path("tests"),
-        test_file=Path("test.cover"),
-        readme_file=Path("README.md"),
-        old_start_year=2015,
-        old_max_day=25,
-        start_year=2025,
-        max_day=12,
-        user_agent="test-agent/1.0",
-        rate_limit=1.0,
-        retries=3,
-        timeout=15.0,
-        backoff=1.0,
-    )
 
 
 def _patch_show(
@@ -40,15 +16,15 @@ def _patch_show(
 
 
 def test_creator_config_for_puzzle_builds_expected_paths_and_entry(
-    tmp_path: Path,
+    aoc_config: AocConfig,
 ) -> None:
-    cfg = _make_config(tmp_path)
-    paths = CreatorConfig.for_puzzle(cfg, 2025, 7, title="Bridge Repair")
-    assert paths.solution_file == tmp_path / "puzzles" / "2025" / "day_07.py"
-    assert paths.solution_readme == tmp_path / "puzzles" / "2025" / "README.md"
-    assert paths.puzzle_input == tmp_path / "data" / "2025" / "inputs" / "07.in"
-    assert paths.puzzle_readme == tmp_path / "data" / "2025" / "readmes" / "07.md"
-    assert paths.puzzle_tests == tmp_path / "data" / "tests" / "2025.in"
+    ws = aoc_config.workspace
+    paths = CreatorConfig.for_puzzle(aoc_config, 2025, 7, title="Bridge Repair")
+    assert paths.solution_file == ws / "puzzles" / "2025" / "day_07.py"
+    assert paths.solution_readme == ws / "puzzles" / "2025" / "README.md"
+    assert paths.puzzle_input == ws / "data" / "2025" / "inputs" / "07.in"
+    assert paths.puzzle_readme == ws / "data" / "2025" / "readmes" / "07.md"
+    assert paths.puzzle_tests == ws / "data" / "tests" / "2025.in"
     assert paths.readme_entry == (
         "- [Day 07: Bridge Repair](https://adventofcode.com/2025/day/7) "
         "([view solution](day_07.py))\n"
@@ -56,10 +32,9 @@ def test_creator_config_for_puzzle_builds_expected_paths_and_entry(
 
 
 def test_post_init_loads_puzzle_paths(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    cfg = _make_config(tmp_path)
-    expected_paths = CreatorConfig.for_puzzle(cfg, 2025, 1, "Historian Hysteria")
+    expected_paths = CreatorConfig.for_puzzle(aoc_config, 2025, 1, "Historian Hysteria")
     calls: list[tuple[AocConfig, int, int, str]] = []
 
     def fake_for_puzzle(
@@ -70,20 +45,19 @@ def test_post_init_loads_puzzle_paths(
 
     monkeypatch.setattr(CreatorConfig, "for_puzzle", fake_for_puzzle)
     fc = FileCreator(
-        config=cfg, year=2025, day=1, data="sample", title="Historian Hysteria"
+        config=aoc_config, year=2025, day=1, data="sample", title="Historian Hysteria"
     )
-    assert calls == [(cfg, 2025, 1, "Historian Hysteria")]
+    assert calls == [(aoc_config, 2025, 1, "Historian Hysteria")]
     assert fc.paths == expected_paths
 
 
 def test_create_files_creates_all_artifacts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    cfg = _make_config(tmp_path)
     shown: list[str] = []
     _patch_show(monkeypatch, shown)
     fc = FileCreator(
-        config=cfg,
+        config=aoc_config,
         year=2025,
         day=1,
         data="1000\n2000\n",
@@ -104,12 +78,11 @@ def test_create_files_creates_all_artifacts(
 
 
 def test_solution_file_does_not_overwrite_existing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    cfg = _make_config(tmp_path)
     shown: list[str] = []
     _patch_show(monkeypatch, shown)
-    fc = FileCreator(config=cfg, year=2025, day=1, data="")
+    fc = FileCreator(config=aoc_config, year=2025, day=1, data="")
     fc.paths.solution_file.parent.mkdir(parents=True, exist_ok=True)
     custom_code = "def part_one(data):\n    return 42\n"
     fc.paths.solution_file.write_text(custom_code, encoding="utf-8")
@@ -119,12 +92,11 @@ def test_solution_file_does_not_overwrite_existing(
 
 
 def test_puzzle_tests_creates_empty_file_and_does_not_overwrite_existing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    cfg = _make_config(tmp_path)
     shown: list[str] = []
     _patch_show(monkeypatch, shown)
-    fc = FileCreator(config=cfg, year=2025, day=1, data="")
+    fc = FileCreator(config=aoc_config, year=2025, day=1, data="")
     fc.puzzle_tests()
     assert fc.paths.puzzle_tests.exists()
     assert fc.paths.puzzle_tests.read_text(encoding="utf-8") == ""
@@ -136,12 +108,11 @@ def test_puzzle_tests_creates_empty_file_and_does_not_overwrite_existing(
 
 
 def test_puzzle_readme_and_solution_readme_update_behavior(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    cfg = _make_config(tmp_path)
     _patch_show(monkeypatch)
     fc = FileCreator(
-        config=cfg,
+        config=aoc_config,
         year=2025,
         day=1,
         data="",
@@ -160,7 +131,7 @@ def test_puzzle_readme_and_solution_readme_update_behavior(
         == f"# Table of Contents\n\n## 2025\n\n{first_entry}"
     )
     updated_fc = FileCreator(
-        config=cfg, year=2025, day=1, data="", title="Renamed Title"
+        config=aoc_config, year=2025, day=1, data="", title="Renamed Title"
     )
     updated_fc.solution_readme()
     assert (
