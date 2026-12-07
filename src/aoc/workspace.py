@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Self
 
 from .config import AocConfig, default_settings_text, load_config
+from .utils import create_file
 
 
 class Workspace:
@@ -23,19 +24,12 @@ class Workspace:
     def init(self) -> AocConfig:
         if self.initialized:
             raise FileExistsError(f"Workspace already initialized: {self.root}")
-        self.config_file.parent.mkdir(parents=True, exist_ok=True)
-        self.config_file.write_text(default_settings_text(), encoding="utf-8")
+        create_file(self.config_file, content=default_settings_text(), mode="w")
         config = self.load()
-        for directory in (
-            config.puzzles_dir,
-            *(
-                config.data_dir / subdir
-                for subdir in (config.inputs_dir, config.readmes_dir, config.tests_dir)
-            ),
-        ):
+        for directory in (config.puzzles_dir, *config.data_subdirs):
             directory.mkdir(parents=True, exist_ok=True)
-        self.env_file.touch(exist_ok=True)
-        config.sample_file.touch(exist_ok=True)
+        for empty_file in (self.env_file, config.sample_file):
+            create_file(empty_file, content="", mode="a")
         return config
 
     def load(self) -> AocConfig:

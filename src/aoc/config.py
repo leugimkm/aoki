@@ -39,6 +39,13 @@ class AocConfig:
     def sample_file(self) -> Path:
         return self.workspace / self.test_file
 
+    @property
+    def data_subdirs(self) -> tuple[Path, ...]:
+        return tuple(
+            self.data_dir / subdir
+            for subdir in (self.inputs_dir, self.readmes_dir, self.tests_dir)
+        )
+
     def get_url(self, year: int, day: int) -> str:
         return f"https://adventofcode.com/{year}/day/{day}"
 
@@ -89,7 +96,7 @@ def load_config(workspace: Path) -> AocConfig:
         cfg["files"],
         cfg["cli"],
     )
-    _workspace_path(ws, files_cfg["test_file"])
+    validated_test_file = _workspace_path(ws, files_cfg["test_file"]).relative_to(ws)
     return AocConfig(
         workspace=ws,
         puzzles_dir=_workspace_path(ws, defaults["root"]),
@@ -97,7 +104,7 @@ def load_config(workspace: Path) -> AocConfig:
         inputs_dir=Path(defaults["inputs"]),
         readmes_dir=Path(defaults["readmes"]),
         tests_dir=Path(defaults["tests"]),
-        test_file=Path(files_cfg["test_file"]),
+        test_file=validated_test_file,
         readme_file=Path(files_cfg["readme"]),
         old_start_year=cli["old_start_year"],
         old_max_day=cli["old_max_day"],

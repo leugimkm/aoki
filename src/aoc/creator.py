@@ -33,13 +33,14 @@ class CreatorConfig:
     def for_puzzle(
         cls, config: AocConfig, year: int, day: int, title: str = ""
     ) -> Self:
+        solution_file = config.solution_file(year, day)
         return cls(
-            solution_file=config.solution_file(year, day),
+            solution_file=solution_file,
             solution_readme=config.solution_readme(year),
             readme_entry=(
                 f"- [Day {day:02}: {title}]"
                 f"({config.get_url(year, day)}) "
-                f"([view solution](day_{day:02}.py))\n"
+                f"([view solution]({solution_file.name}))\n"
             ),
             puzzle_input=config.input_file(year, day),
             puzzle_readme=config.puzzle_readme(year, day),
@@ -87,14 +88,17 @@ class FileCreator:
         if not readme.exists():
             header = f"# Table of Contents\n\n## {self.year}\n\n"
             create_file(readme, content=header, mode="w")
-        existing = readme.read_text(encoding="utf-8")
-        marker = f"(day_{self.day:02}.py)"
-        lines = existing.splitlines(keepends=True)
-        if any(marker in line for line in lines):
-            updated = "".join(
-                self.paths.readme_entry if marker in line else line for line in lines
-            )
-            readme.write_text(updated, encoding="utf-8")
+        marker = f"({self.paths.solution_file.name})"
+        replaced = False
+        updated_lines: list[str] = []
+        for line in readme.read_text(encoding="utf-8").splitlines(keepends=True):
+            if marker in line:
+                updated_lines.append(self.paths.readme_entry)
+                replaced = True
+            else:
+                updated_lines.append(line)
+        if replaced:
+            readme.write_text("".join(updated_lines), encoding="utf-8")
         else:
             create_file(readme, content=self.paths.readme_entry, mode="a")
         show("Solution README has been updated!")
