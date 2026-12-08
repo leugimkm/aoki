@@ -2,66 +2,65 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
-    ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀▀
-    ▒▒▒▒ ▄▄▒▒▒▒ ▒▒▒▒   ▒▒▒▒ ▒▒▒▒
-    ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓
-    ████   ████ ▀███▄▄▄███▀ ▀███▄▄▄▄
+    ▄░░░ ▀▀░░░▄ ▄░░░ ▀▀░░░▄ ░░░░   ░░░░ ▀░░░░▀
+    ▒▒▒▒ ▄▄▒▒▒▒ ▒▒▒▒   ▒▒▒▒ ▒▒▒▒ ▄▄▒▒█   ▒▒▒▒
+    ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▌  ▓▓▓▓
+    ████   ████ ▀███▄▄▄███▀ ████   ████ ▄████▄
 
-Automation tooling for [Advent of Code](https://adventofcode.com), an annual
-programming event featuring daily challenges throughout December.
-The challenges cover a variety of topics, including algorithms, data structures,
-mathematics, problem-solving, and programming concepts.
-
-This repository provides a CLI (`aoc`) to initialize workspaces and puzzles,
-download puzzle inputs, run solutions, and verify answers.
+A command-line toolkit for managing [Advent of Code](https://adventofcode.com)
+workspaces, downloading personalized puzzle inputs, running solutions, and
+verify answers from your terminal.
 
 ## Getting Started
 
 ### Requirements
 
-Before getting started, make sure you have:
-
-- **Python** installed (compatible with the version specified in `pyproject.toml`).
-- **[uv](https://docs.astral.sh/uv/)** installed.
+- **Python** version compatible with `pyproject.toml`.
+- **[uv](https://docs.astral.sh/uv/)** or **pip**.
 - An [Advent of Code](https://adventofcode.com) account and session cookie.
 
-### Clone and synchronize
+### Installation
+
+#### Using uv
+
+Install globally as a CLI tool:
 
 ```sh
-git clone https://github.com/leugimkm/aoc.git
-cd aoc
-uv sync
+uv tool install aoki
 ```
 
-> [!IMPORTANT]
-> `data/` stores personal inputs, puzzle descriptions, samples inputs, and
-> expected answers. It is kept separate (as a private Git submodule) to avoid
-> publishing personal data or copyrighted puzzle text (see the Advent of Code
-> [FAQ](https://adventofcode.com/2026/about#faq_copying)).
->
-> If you have access, run `git submodule update --init --recursive`; otherwise
-> `uv run aoc -n` creates the local data structure for your account.
+Or add it as a project dependency:
+
+```sh
+uv add aoki
+```
+
+#### Using pip
+
+```sh
+pip install aoki
+```
 
 ### Initialize the workspace
 
-Create `.aoc/settings.toml`, `.env`, `data/` subdirectories, `puzzles/`, and the
+Create `.aoki/settings.toml`, `.env`, `data/` subdirectories, `puzzles/`, and the
 workspace `README.md` (with privacy notes and a dynamic year index):
 
 ```sh
-uv run aoc init
+uv run aoki init
 ```
 
 ### Generated Workspace Layout
 
 The CLI organizes the workspace into three main areas:
 
-- `.aoc/`: workspace configuration (`settings.toml`).
+- `.aoki/`: workspace configuration (`settings.toml`).
 - `data/`: puzzle inputs, readmes, samples, and expected answers.
 - `puzzles/`: solution modules organized by year and day.
 
 ```text
 <workspace>/
-├── .aoc/
+├── .aoki/
 │   └── settings.toml
 ├── .env
 ├── README.md
@@ -91,6 +90,16 @@ The CLI organizes the workspace into three main areas:
 > [!NOTE]
 > Actual files and directories depend on the initialized puzzles and configuration.
 
+> [!IMPORTANT]
+> `data/` stores personal inputs, puzzle descriptions, samples inputs, and
+> expected answers. Keep it separate or ignored in Git to avoid publishing
+> personal data or copyrighted puzzle descriptions (see the Advent of Code
+> [FAQ](https://adventofcode.com/2026/about#faq_copying)).
+>
+> If you use a private data submodule, run
+> `git submodule update --init --recursive`; otherwise `uv run aoc -n` creates
+> the local data structure for your account.
+
 ### Configure your session cookie
 
 - Log in to **Advent of Code** and open browser Developer Tools.
@@ -106,7 +115,7 @@ The CLI organizes the workspace into three main areas:
 
 ### Configuration
 
-Configuration values are loaded from `.aoc/settings.toml` and merged with the
+Configuration values are loaded from `.aoki/settings.toml` and merged with the
 package defaults. Paths resolving outside the workspace are rejected.
 
 ```toml
@@ -147,7 +156,7 @@ backoff = 1.0
 ### Initialize a puzzle
 
 ```sh
-uv run aoc -n
+uv run aoki -n
 ```
 
 - Creates `puzzles/<year>/day_<DD>.py`, `data/<year>/samples/<DD>.in` and
@@ -175,10 +184,10 @@ def part_two(data):
 
 #### Run using sample input
 
-Place sample puzzle data in `data/<year>/samples<DD>.in`, then run:
+Place sample puzzle data in `data/<year>/samples/<DD>.in`, then run:
 
 ```sh
-uv run aoc -t
+uv run aoki -t
 ```
 
 #### Run using downloaded input
@@ -186,7 +195,7 @@ uv run aoc -t
 Execute a solution using your personalized puzzle input:
 
 ```sh
-uv run aoc -r
+uv run aoki -r
 ```
 
 #### Run a specific puzzle
@@ -194,7 +203,7 @@ uv run aoc -r
 Pass the year and day as positional arguments:
 
 ```sh
-uv run aoc 2022 4
+uv run aoki 2022 4
 ```
 
 This executes the solution for December 4th, 2022. You can also combine
@@ -221,24 +230,24 @@ Add your expected answers to `data/tests/<year>.in` and run the verification
 suite to validate puzzle solutions;
 
 ```sh
-uv run aoc -s
+uv run aoki -s
 ```
 
 This allows you to verify both `part_one` and `part_two` across multiple puzzles.
 
 ## Command reference
 
-|                  Command | Description                                   |
-| -----------------------: | :-------------------------------------------- |
-|        `uv run aoc init` | Initialize workspace and configuration        |
-|          `uv run aoc -n` | Initialize puzzle file and download its input |
-|          `uv run aoc -u` | Update or regenerate puzzle README file       |
-|          `uv run aoc -t` | Run solution with sample input                |
-|          `uv run aoc -r` | Run solution with downloaded puzzle input     |
-|          `uv run aoc -d` | Download puzzle input                         |
-|          `uv run aoc -a` | Run all available solutions                   |
-|          `uv run aoc -s` | Run the automated verification suite          |
-| `uv run aoc <yyyy> <dd>` | Run a specific puzzle (year and day)          |
+|                   Command | Description                                   |
+| ------------------------: | :-------------------------------------------- |
+|        `uv run aoki init` | Initialize workspace and configuration        |
+|          `uv run aoki -n` | Initialize puzzle file and download its input |
+|          `uv run aoki -u` | Update or regenerate puzzle README file       |
+|          `uv run aoki -t` | Run solution with sample input                |
+|          `uv run aoki -r` | Run solution with downloaded puzzle input     |
+|          `uv run aoki -d` | Download puzzle input                         |
+|          `uv run aoki -a` | Run all available solutions                   |
+|          `uv run aoki -s` | Run the automated verification suite          |
+| `uv run aoki <yyyy> <dd>` | Run a specific puzzle (year and day)          |
 
 ## Project Structure
 
@@ -246,7 +255,7 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 .
 ├── .gitignore
 ├── src/
-│   └── aoc/
+│   └── aoki/
 │       ├── __init__.py
 │       ├── __main__.py
 │       ├── base.py
@@ -278,34 +287,47 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 └── uv.lock
 ```
 
-## Table of Contents
-
-Explore the solutions organized by year:
-
-- [AOC-2015](puzzles/2015/README.md)
-- [AOC-2016](puzzles/2016/README.md)
-- [AOC-2017](puzzles/2017/README.md)
-- [AOC-2018](puzzles/2018/README.md)
-- [AOC-2019](puzzles/2019/README.md)
-- [AOC-2020](puzzles/2020/README.md)
-- [AOC-2021](puzzles/2021/README.md)
-- [AOC-2022](puzzles/2022/README.md)
-- [AOC-2023](puzzles/2023/README.md)
-- [AOC-2024](puzzles/2024/README.md)
-- [AOC-2025](puzzles/2025/README.md)
-- [AOC-2026](puzzles/2026/README.md)
-
 ## Contributing
 
-Contributions are welcome! If you have a different solution or a more efficient
-approach to any of the puzzles, feel free to contribute.
+Contributions are welcome! Whether it's fixing a bug, improving existing
+functionality, or proposing a new feature, your help is appreciated.
 
-To submit a contribution:
+### Local setup
 
-- Fork this repository.
-- Create a branch for your changes.
-- Implement your solution or improvement.
-- Submit a pull request describing your approach.
+Clone the repository and synchronize dependencies:
+
+```sh
+git clone https://github.com/leugimkm/aoki.git
+cd aoki
+uv sync
+```
+
+### Workflow
+
+- Create a feature branch:
+
+  ```sh
+  git checkout -b feature/my-feature
+  ```
+
+- Implement your changes, Add or update tests, and update documentation if
+  user-facing behavior changes.
+- Run the test suite before opening a pull request:
+
+  ```sh
+  uv run pytest -v
+  ```
+
+- Commit your changes, push your branch, and open a pull request.
+
+### Guidelines
+
+- Scope & clarity: Keep changes focused, simple, and aligned with existing code
+  conventions and supported Python versions.
+- Tests: Keep tests passing and add coverage for bug fixes or new behavior.
+- Big changes: Open an issue first to discuss major architectural or CLI changes.
+
+Thank you for helping improve AOKI!
 
 ## License
 

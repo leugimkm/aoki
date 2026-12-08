@@ -23,9 +23,9 @@ def _build_parser(
         formatter_class=RawDescriptionHelpFormatter,
         description=textwrap.dedent(
             """\
-            Advent of Code
-            --------------
-                A simple CLI tool to manage and run Advent of Code solutions.
+            [A]dvent [o]f [K]ode [I]nterface
+            --------------------------------
+                A CLI tool for automating Advent of Code workflows.
             """
         ),
     )

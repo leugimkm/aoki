@@ -10,6 +10,11 @@ TOC_END = "<!-- AOC:TOC:END -->"
 WORKSPACE_README_TEMPLATE = f"""\
 # Advent of Code Solutions
 
+Solutions for [Advent of Code](https://adventofcode.com), an annual programming
+event featuring daily challenges throughout December.
+The challenges cover a variety of topics, including algorithms, data structures,
+mathematics, problem-solving, and programming concepts.
+
 > [!IMPORTANT]
 > Keep `data/` private or ignored in Git. It contains personal puzzle inputs,
 > sample inputs, expected answers, and copyrighted Advent of Code descriptions.

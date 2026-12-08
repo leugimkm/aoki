@@ -1,15 +1,36 @@
 [project]
-name = "aoc"
-version = "0.1.3"
-description = "Solutions and automation tooling for Advent of Code"
+name = "aoki"
+version = "0.1.4"
+description = "A CLI tool for automating Advent of Code workflows."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
+authors = [{ name = "Miguel Kanashiro", email = "leugimkm@systrien.com" }]
+keywords = ["advent-of-code", "aoc", "cli", "automation"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Terminals",
+]
 dependencies = [
   "beautifulsoup4>=4.15.0",
   "markdownify>=1.2.4",
+  "python-dotenv>=0.21.1",
   "prototools==0.1.32.8",
-  "python-dotenv==0.21.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/leugimkm/aoki"
+Repository = "https://github.com/leugimkm/aoki"
+Issues = "https://github.com/leugimkm/aoki/issues"
 
 [project.scripts]
 aoc = "aoc.__main__:main"
@@ -18,14 +39,15 @@ aoc = "aoc.__main__:main"
 package = true
 
 [build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
 
 [dependency-groups]
 dev = ["pytest>=9.2.0"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.uv.build-backend]
+module-name = "aoc"
+source-include = ["templates/*.toml"]
 
 [tool.setuptools.package-data]
 aoc = ["templates/*.toml"]
