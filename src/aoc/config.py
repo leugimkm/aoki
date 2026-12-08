@@ -37,7 +37,7 @@ class AocConfig:
 
     @property
     def sample_file(self) -> Path:
-        return self.workspace / self.test_file
+        return self.data_dir / self.test_file
 
     @property
     def data_subdirs(self) -> tuple[Path, ...]:

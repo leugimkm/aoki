@@ -8,7 +8,7 @@ from aoc.config import AocConfig, load_config
 
 def test_aoc_config_paths_and_helpers(aoc_config: AocConfig) -> None:
     ws = aoc_config.workspace
-    assert aoc_config.sample_file == ws / "test.cover"
+    assert aoc_config.sample_file == ws / "data" / "test.cover"
     assert aoc_config.get_url(2025, 3) == "https://adventofcode.com/2025/day/3"
     assert aoc_config.input_file(2025, 3) == ws / "data" / "2025" / "inputs" / "03.in"
     assert (
