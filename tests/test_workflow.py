@@ -3,10 +3,10 @@ from typing import cast
 
 import pytest
 
-from aoc import workflow as workflow_mod
-from aoc.client import AocClient
-from aoc.config import AocConfig
-from aoc.workflow import (
+from aoki import workflow as workflow_mod
+from aoki.client import AocClient
+from aoki.config import AocConfig
+from aoki.workflow import (
     _build_creator,
     download_input,
     new_puzzle,

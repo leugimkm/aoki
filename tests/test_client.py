@@ -7,9 +7,9 @@ from typing import Self, cast
 
 import pytest
 
-from aoc import client as client_mod
-from aoc.client import AocClient
-from aoc.config import AocConfig
+from aoki import client as client_mod
+from aoki.client import AocClient
+from aoki.config import AocConfig
 
 
 class DummyResponse:

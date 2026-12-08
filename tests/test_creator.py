@@ -1,8 +1,8 @@
 import pytest
 
-from aoc import creator as creator_mod
-from aoc.config import AocConfig
-from aoc.creator import TEMPLATE, CreatorConfig, FileCreator
+from aoki import creator as creator_mod
+from aoki.config import AocConfig
+from aoki.creator import TEMPLATE, CreatorConfig, FileCreator
 
 
 def _patch_show(

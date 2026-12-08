@@ -19,7 +19,7 @@ def _build_parser(
     config: AocConfig, years: range, default_year: int, max_day: int, default_day: int
 ) -> ArgumentParser:
     parser = ArgumentParser(
-        prog="aoc",
+        prog="aoki",
         formatter_class=RawDescriptionHelpFormatter,
         description=textwrap.dedent(
             """\
@@ -56,7 +56,7 @@ def _build_parser(
 
 
 def parse_init() -> Namespace:
-    parser = ArgumentParser(prog="aoc")
+    parser = ArgumentParser(prog="aoki")
     parser.add_argument("command", choices=["init"])
     return parser.parse_args()
 

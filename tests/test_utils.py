@@ -6,8 +6,8 @@ from types import ModuleType
 
 import pytest
 
-from aoc import utils
-from aoc.config import AocConfig
+from aoki import utils
+from aoki.config import AocConfig
 
 
 def test_lazy_factory() -> None:

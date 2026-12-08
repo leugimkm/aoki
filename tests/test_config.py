@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from aoc import config as config_mod
-from aoc.config import AocConfig, load_config
+from aoki import config as config_mod
+from aoki.config import AocConfig, load_config
 
 
 def test_aoc_config_paths_and_helpers(aoc_config: AocConfig) -> None:
@@ -27,15 +27,17 @@ def test_aoc_config_max_day_for_year(aoc_config: AocConfig) -> None:
     assert aoc_config.max_day_for(2026) == 12
 
 
-def test_load_config_errors_when_missing_workspace_or_settings(
+def test_load_config_errors_when_missing_workspace_and_uses_defaults(
     tmp_path: Path,
 ) -> None:
     with pytest.raises(NotADirectoryError):
         load_config(tmp_path / "missing_ws")
     ws = tmp_path / "ws"
     ws.mkdir()
-    with pytest.raises(FileNotFoundError, match="aoc init"):
-        load_config(ws)
+    cfg = load_config(ws)
+    assert cfg.workspace == ws.resolve()
+    assert cfg.puzzles_dir == (ws / "puzzles").resolve()
+    assert cfg.data_dir == (ws / "data").resolve()
 
 
 def test_load_config_merges_defaults_and_custom_toml(
@@ -70,8 +72,8 @@ backoff = 1.0
         config_mod, "_load_defaults", lambda: tomllib.loads(defaults_toml)
     )
     ws = tmp_path / "workspace"
-    (ws / ".aoc").mkdir(parents=True)
-    (ws / ".aoc" / "settings.toml").write_text(
+    (ws / ".aoki").mkdir(parents=True)
+    (ws / ".aoki" / "settings.toml").write_text(
         """
 [defaults]
 root = "custom_puzzles"
@@ -129,8 +131,8 @@ def test_load_config_rejects_path_outside_workspace(
         },
     )
     ws = tmp_path / "workspace"
-    (ws / ".aoc").mkdir(parents=True)
-    (ws / ".aoc" / "settings.toml").write_text(
+    (ws / ".aoki").mkdir(parents=True)
+    (ws / ".aoki" / "settings.toml").write_text(
         '[defaults]\nroot = "../outside"\n', encoding="utf-8"
     )
     with pytest.raises(ValueError, match="outside the workspace"):

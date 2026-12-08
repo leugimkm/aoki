@@ -3,17 +3,17 @@ root = "puzzles"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
+samples = "samples"
 tests = "tests"
 
 [client]
-user_agent = "github.com/leugimkm/aoc"
+user_agent = "github.com/leugimkm/aoki"
 rate_limit = 3.0
 retries = 3
 timeout = 15.0
 backoff = 1.0
 
 [files]
-test_file = "sample.cover"
 readme = "README.md"
 
 [cli]

@@ -1,8 +1,8 @@
 import pytest
 
-from aoc import solver as solver_mod
-from aoc.config import AocConfig
-from aoc.solver import PuzzleSolver
+from aoki import solver as solver_mod
+from aoki.config import AocConfig
+from aoki.solver import PuzzleSolver
 
 
 def _patch_solver_deps(

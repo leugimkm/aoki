@@ -7,7 +7,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = [{ name = "Miguel Kanashiro", email = "leugimkm@systrien.com" }]
-keywords = ["advent-of-code", "aoc", "cli", "automation"]
+keywords = ["advent-of-code", "aoc", "cli", "automation", "aoki"]
 classifiers = [
   "Environment :: Console",
   "Intended Audience :: Developers",
@@ -33,7 +33,7 @@ Repository = "https://github.com/leugimkm/aoki"
 Issues = "https://github.com/leugimkm/aoki/issues"
 
 [project.scripts]
-aoc = "aoc.__main__:main"
+aoki = "aoki.__main__:main"
 
 [tool.uv]
 package = true
@@ -46,5 +46,5 @@ build-backend = "uv_build"
 dev = ["pytest>=9.2.0"]
 
 [tool.uv.build-backend]
-module-name = "aoc"
+module-name = "aoki"
 source-include = ["templates/*.toml"]

@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
-from aoc import config as config_mod
-from aoc import workspace as workspace_mod
-from aoc.config import AocConfig
-from aoc.workspace import (
+from aoki import config as config_mod
+from aoki import workspace as workspace_mod
+from aoki.config import AocConfig
+from aoki.workspace import (
     Workspace,
     discover_years,
     render_toc_section,
@@ -53,7 +53,7 @@ def test_workspace_init_creates_structure_and_returns_config(
     aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _patch_workspace_defaults(monkeypatch)
-    ws = Workspace(aoc_config.workspace / "aoc_ws")
+    ws = Workspace(aoc_config.workspace / "aoki_ws")
     assert ws.initialized is False
     cfg = ws.init()
     assert isinstance(cfg, AocConfig)
@@ -78,7 +78,7 @@ def test_workspace_init_raises_if_already_initialized(
     aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _patch_workspace_defaults(monkeypatch)
-    ws = Workspace(aoc_config.workspace / "aoc_ws")
+    ws = Workspace(aoc_config.workspace / "aoki_ws")
     ws.init()
     with pytest.raises(FileExistsError, match="already initialized"):
         ws.init()
@@ -88,7 +88,7 @@ def test_workspace_load_reads_custom_settings(
     aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _patch_workspace_defaults(monkeypatch)
-    ws = Workspace(aoc_config.workspace / "aoc_ws")
+    ws = Workspace(aoc_config.workspace / "aoki_ws")
     ws.init()
     custom_toml = SAMPLE_SETTINGS_TOML.replace(
         'user_agent = "test-agent/1.0"',
@@ -105,7 +105,7 @@ def test_workspace_discover_returns_initialized_or_raises(
 ) -> None:
     _patch_workspace_defaults(monkeypatch)
     target = aoc_config.workspace / "project"
-    with pytest.raises(FileNotFoundError, match="aoc init"):
+    with pytest.raises(FileNotFoundError, match="aoki init"):
         Workspace.discover(target)
     ws = Workspace(target)
     ws.init()

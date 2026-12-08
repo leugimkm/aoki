@@ -7,7 +7,7 @@ from typing import Any
 
 def default_settings_text() -> str:
     return (
-        files("aoc").joinpath("templates", "settings.toml").read_text(encoding="utf-8")
+        files("aoki").joinpath("templates", "settings.toml").read_text(encoding="utf-8")
     )
 
 
@@ -87,19 +87,15 @@ def _relative_workspace_file(workspace: Path, value: str) -> Path:
 
 def load_config(workspace: Path) -> AocConfig:
     ws = workspace.resolve()
-    settings_file = ws / ".aoc" / "settings.toml"
     if not ws.is_dir():
         raise NotADirectoryError(f"Workspace does not exist: {ws}")
-    if not settings_file.is_file():
-        raise FileNotFoundError(
-            f"Configuration not found: {settings_file}. "
-            "Run 'aoc init' to initialize a workspace."
-        )
     cfg = {k: v.copy() for k, v in _load_defaults().items()}
-    custom = tomllib.loads(settings_file.read_text(encoding="utf-8"))
-    for section, values in custom.items():
-        if section in cfg and isinstance(values, dict):
-            cfg[section].update(values)
+    settings_file = ws / ".aoki" / "settings.toml"
+    if settings_file.is_file():
+        custom = tomllib.loads(settings_file.read_text(encoding="utf-8"))
+        for section, values in custom.items():
+            if section in cfg and isinstance(values, dict):
+                cfg[section].update(values)
     defaults, client, files_cfg, cli = (
         cfg["defaults"],
         cfg["client"],

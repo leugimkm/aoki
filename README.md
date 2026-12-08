@@ -146,8 +146,8 @@ backoff = 1.0
 
 - `defaults.samples` (`samples`) resolves per puzzle as `data/<year>/samples/<day>.in`
   for sample runs (`-t`).
-- `defaults.tests` (`tests`) resolves as `data/tests/<year>.in` for expected
-  answers (`-s`).
+- `defaults.tests` (`tests`) resolves as `data/tests/<year>.in`
+  for expected answers (`-s`).
 - `cli.max_day` (`12`) applies from `start_year` (`2025`) onward; earlier years
   use `old_max_day` (`25`).
 
@@ -297,27 +297,15 @@ functionality, or proposing a new feature, your help is appreciated.
 Clone the repository and synchronize dependencies:
 
 ```sh
-git clone https://github.com/leugimkm/aoki.git
-cd aoki
-uv sync
+git clone https://github.com/leugimkm/aoki.git && cd aoki && uv sync
 ```
 
 ### Workflow
 
-- Create a feature branch:
-
-  ```sh
-  git checkout -b feature/my-feature
-  ```
-
-- Implement your changes, Add or update tests, and update documentation if
+- Create a feature branch (`git checkout -b feature/my-feature`).
+- Implement your changes, add or update tests, and update documentation if
   user-facing behavior changes.
-- Run the test suite before opening a pull request:
-
-  ```sh
-  uv run pytest -v
-  ```
-
+- Run the test suite (`uv run pytest -v`) before opening a pull request.
 - Commit your changes, push your branch, and open a pull request.
 
 ### Guidelines
@@ -326,8 +314,6 @@ uv sync
   conventions and supported Python versions.
 - Tests: Keep tests passing and add coverage for bug fixes or new behavior.
 - Big changes: Open an issue first to discuss major architectural or CLI changes.
-
-Thank you for helping improve AOKI!
 
 ## License
 

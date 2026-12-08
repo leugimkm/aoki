@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from aoc.config import AocConfig
+from aoki.config import AocConfig
 
 
 @pytest.fixture

@@ -5,8 +5,8 @@ from typing import cast
 
 import pytest
 
-from aoc.config import AocConfig
-from aoc.models import Data, Puzzle
+from aoki.config import AocConfig
+from aoki.models import Data, Puzzle
 
 
 def _write_solution(cfg: AocConfig, year: int, day: int, body: str) -> Path:

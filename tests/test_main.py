@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from aoc import __main__ as main_mod
-from aoc import test as test_mod
-from aoc.config import AocConfig
+from aoki import __main__ as main_mod
+from aoki import test as test_mod
+from aoki.config import AocConfig
 
 
 def _ns(**overrides: object) -> Namespace:

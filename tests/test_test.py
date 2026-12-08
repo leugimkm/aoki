@@ -4,8 +4,8 @@ import unittest
 
 import pytest
 
-from aoc import test as test_mod
-from aoc.config import AocConfig
+from aoki import test as test_mod
+from aoki.config import AocConfig
 
 
 def _setup_year_fixture(

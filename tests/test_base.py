@@ -3,9 +3,9 @@ from collections.abc import Callable
 
 import pytest
 
-from aoc import base as base_mod
-from aoc.base import parse_args, parse_init
-from aoc.config import AocConfig
+from aoki import base as base_mod
+from aoki.base import parse_args, parse_init
+from aoki.config import AocConfig
 
 
 def _set_argv(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:

@@ -42,7 +42,7 @@ def render_toc_section(config: AocConfig) -> str:
         lines = [
             "## Table of Contents",
             "",
-            "No puzzle years initialized yet. Run `aoc -n` to create your first puzzle.",
+            "No puzzle years initialized yet. Run `aoki -n` to create your first puzzle.",
         ]
     else:
         rel_puzzles = config.puzzles_dir.relative_to(config.workspace).as_posix()
@@ -85,7 +85,7 @@ class Workspace:
 
     @property
     def config_file(self) -> Path:
-        return self.root / ".aoc" / "settings.toml"
+        return self.root / ".aoki" / "settings.toml"
 
     @property
     def env_file(self) -> Path:
@@ -114,6 +114,6 @@ class Workspace:
         workspace = cls(root)
         if not workspace.initialized:
             raise FileNotFoundError(
-                f"No workspace found in {workspace.root}. Run 'aoc init' first."
+                f"No workspace found in {workspace.root}. Run 'aoki init' first."
             )
         return workspace
