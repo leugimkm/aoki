@@ -61,6 +61,59 @@ Initialize the workspace structure (`.aoc/settings.toml`, `.env`, `test.cover`,
 uv run aoc init
 ```
 
+### Generated Workspace Layout
+
+```text
+<workspace>/
+├── .aoc/
+│   └── settings.toml
+├── .env
+├── test.cover
+├── data/
+│   ├── 2015/
+│   │   ├── inputs/
+│   │   │   ├── 01.in
+│   │   │   ├── ...
+│   │   │   └── 25.in
+│   │   └── readmes/
+│   │       ├── 01.md
+│   │       ├── ...
+│   │       └── 25.md
+│   ├── ...
+│   ├── 2026/
+│   │   ├── inputs/
+│   │   │   ├── 01.in
+│   │   │   ├── ...
+│   │   │   └── 12.in
+│   │   └── readmes/
+│   │       ├── 01.md
+│   │       ├── ...
+│   │       └── 12.md
+│   └── tests/
+│       ├── 2015.in
+│       ├── ...
+│       └── 2026.in
+└── puzzles/
+    ├── 2015/
+    │   ├── day_01.py
+    │   ├── ...
+    │   ├── day_25.py
+    │   └── README.md
+    ├── ...
+    └── 2026/
+        ├── day_01.py
+        ├── ...
+        ├── day_12.py
+        └── README.md
+```
+
+> [!NOTE]
+>
+> The structures above are illustrative. Actual files and directories depend on
+> the available puzzles and workspace configuration.
+>
+> `data/` directory should be linked as a private Git submodule.
+
 ### Configure your session cookie
 
 To download your personalized puzzle inputs, you need to configure your
@@ -108,7 +161,7 @@ start_year = 2025
 max_day = 12
 
 [client]
-user_agent = "[github.com/leugimkm/aoc](https://github.com/leugimkm/aoc)"
+user_agent = "github.com/leugimkm/aoc"
 rate_limit = 3.0
 retries = 3
 timeout = 15.0
@@ -230,42 +283,6 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 ```text
 .
 ├── .gitignore
-├── data/
-│   ├── 2015/
-│   │   ├── inputs/
-│   │   │   ├── 01.in
-│   │   │   ├── ...
-│   │   │   └── 25.in
-│   │   └── readmes/
-│   │       ├── 01.md
-│   │       ├── ...
-│   │       └── 25.md
-│   ├── ...
-│   ├── 2026/
-│   │   ├── inputs/
-│   │   │   ├── 01.in
-│   │   │   ├── ...
-│   │   │   └── 12.in
-│   │   └── readmes/
-│   │       ├── 01.md
-│   │       ├── ...
-│   │       └── 12.md
-│   └── tests/
-│       ├── 2015.in
-│       ├── ...
-│       └── 2026.in
-├── puzzles/
-│   ├── 2015/
-│   │   ├── day_01.py
-│   │   ├── ...
-│   │   ├── day_25.py
-│   │   └── README.md
-│   ├── ...
-│   └── 2026/
-│       ├── day_01.py
-│       ├── ...
-│       ├── day_12.py
-│       └── README.md
 ├── src/
 │   └── aoc/
 │       ├── __init__.py
@@ -280,13 +297,8 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │       ├── utils.py
 │       ├── workflow.py
 │       └── workspace.py
-├── LICENSE
-├── main.py
-├── pyproject.toml
-├── README.md
-├── settings.ini
-├── test.cover
 ├── tests/
+│   ├── conftest.py
 │   ├── test_base.py
 │   ├── test_client.py
 │   ├── test_config.py
@@ -298,12 +310,11 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   ├── test_utils.py
 │   ├── test_workflow.py
 │   └── test_workspace.py
+├── LICENSE
+├── pyproject.toml
+├── README.md
 └── uv.lock
 ```
-
-> [!NOTE]
-> The structure above is illustrative. Actual files and directories depend on
-> the available puzzles and project configuration.
 
 ## Table of Contents
 
