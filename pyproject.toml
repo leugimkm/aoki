@@ -48,6 +48,3 @@ dev = ["pytest>=9.2.0"]
 [tool.uv.build-backend]
 module-name = "aoc"
 source-include = ["templates/*.toml"]
-
-[tool.setuptools.package-data]
-aoc = ["templates/*.toml"]
