@@ -7,14 +7,13 @@
     ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓
     ████   ████ ▀███▄▄▄███▀ ▀███▄▄▄▄
 
-Solutions and automation tooling for [Advent of Code](https://adventofcode.com),
-an annual programming event featuring daily challenges throughout December.
+Automation tooling for [Advent of Code](https://adventofcode.com), an annual
+programming event featuring daily challenges throughout December.
 The challenges cover a variety of topics, including algorithms, data structures,
 mathematics, problem-solving, and programming concepts.
 
-This repository contains solutions organized by year and day, along with a
-lightweight CLI (`aoc`) to automate puzzle initialization, download inputs, run
-solutions, and verify outputs with automated tests.
+This repository provides a CLI (`aoc`) to initialize workspaces and puzzles,
+download puzzle inputs, run solutions, and verify answers.
 
 ## Getting Started
 
@@ -24,38 +23,29 @@ Before getting started, make sure you have:
 
 - **Python** installed (compatible with the version specified in `pyproject.toml`).
 - **[uv](https://docs.astral.sh/uv/)** installed.
-- An [Advent of Code](https://adventofcode.com) account.
-- A valid Advent of Code session cookie for downloading inputs.
+- An [Advent of Code](https://adventofcode.com) account and session cookie.
 
-### Clone the repository
+### Clone and synchronize
 
 ```sh
 git clone https://github.com/leugimkm/aoc.git
 cd aoc
-```
-
-> [!NOTE]
-> The `data/` directory is linked as a private Git submodule containing
-> inputs, readmes and expected answers.
->
-> For external contributors or personal use, `data/` will be empty upon cloning.
-> Once you configure your session cookie, running `uv run aoc -n` will
-> automatically generate `data/<year>/inputs/`, `data/<year>/readmes/`,
-> `data/tests/<year>.in` (if it does not already exist), and the puzzle files
-> under `puzzles/<year>/` for your own account.
-
-### Install dependencies
-
-Install and synchronize the project dependencies:
-
-```sh
 uv sync
 ```
 
+> [!IMPORTANT]
+> `data/` stores personal inputs, puzzle descriptions, samples inputs, and
+> expected answers. It is kept separate (as a private Git submodule) to avoid
+> publishing personal data or copyrighted puzzle text (see the Advent of Code
+> [FAQ](https://adventofcode.com/2026/about#faq_copying)).
+>
+> If you have access, run `git submodule update --init --recursive`; otherwise
+> `uv run aoc -n` creates the local data structure for your account.
+
 ### Initialize the workspace
 
-Initialize the workspace structure (`.aoc/settings.toml`, `.env`, `test.cover`,
-`puzzles/`, and `data/` subdirectories):
+Create `.aoc/settings.toml`, `.env`, `data/` subdirectories, `puzzles/`, and the
+workspace `README.md` (with privacy notes and a dynamic year index):
 
 ```sh
 uv run aoc init
@@ -63,84 +53,61 @@ uv run aoc init
 
 ### Generated Workspace Layout
 
+The CLI organizes the workspace into three main areas:
+
+- `.aoc/`: workspace configuration (`settings.toml`).
+- `data/`: puzzle inputs, readmes, samples, and expected answers.
+- `puzzles/`: solution modules organized by year and day.
+
 ```text
 <workspace>/
 ├── .aoc/
 │   └── settings.toml
 ├── .env
-├── test.cover
+├── README.md
 ├── data/
-│   ├── 2015/
+│   ├── <YYYY>/
 │   │   ├── inputs/
-│   │   │   ├── 01.in
-│   │   │   ├── ...
-│   │   │   └── 25.in
-│   │   └── readmes/
-│   │       ├── 01.md
-│   │       ├── ...
-│   │       └── 25.md
+│   │   │   ├── <DD>.in
+│   │   │   └── ...
+│   │   ├── readmes/
+│   │   │   ├── <DD>.md
+│   │   │   └── ...
+│   │   └── samples/
+│   │       ├── <DD>.in
+│   │       └── ...
 │   ├── ...
-│   ├── 2026/
-│   │   ├── inputs/
-│   │   │   ├── 01.in
-│   │   │   ├── ...
-│   │   │   └── 12.in
-│   │   └── readmes/
-│   │       ├── 01.md
-│   │       ├── ...
-│   │       └── 12.md
 │   └── tests/
-│       ├── 2015.in
-│       ├── ...
-│       └── 2026.in
+│       ├── <YYYY>.in
+│       └── ...
 └── puzzles/
-    ├── 2015/
-    │   ├── day_01.py
+    ├── <YYYY>/
+    │   ├── day_<DD>.py
     │   ├── ...
-    │   ├── day_25.py
     │   └── README.md
-    ├── ...
-    └── 2026/
-        ├── day_01.py
-        ├── ...
-        ├── day_12.py
-        └── README.md
+    └── ...
 ```
 
 > [!NOTE]
->
-> The structures above are illustrative. Actual files and directories depend on
-> the available puzzles and workspace configuration.
->
-> `data/` directory should be linked as a private Git submodule.
+> Actual files and directories depend on the initialized puzzles and configuration.
 
 ### Configure your session cookie
 
-To download your personalized puzzle inputs, you need to configure your
-_Advent of Code_ session cookie:
+- Log in to **Advent of Code** and open browser Developer Tools.
+- Under **Application** (or **Storage**), open **Cookies** for `https://adventofcode.com`.
+- Copy the `session` cookie value and add it to `.env` in the workspace root:
 
-- Log in to **Advent of Code**.
-- Open your browser's Developer Tools.
-- Navigate to the **Application** (or **Storage**) tab.
-- Find **Cookies** and select `https://adventofcode.com`.
-- Copy the value of the `session` cookie.
-
-Create a `.env` file in the repository root:
-
-```sh
-AOC_COOKIE="...your session cookie"
-```
+  ```sh
+  AOC_COOKIE="...your session cookie"
+  ```
 
 > [!IMPORTANT]
-> Keep your session cookie private. Do not commit your `.env` file or share your cookie with anyone.
+> Keep `.env` private and never commit your session cookie.
 
 ### Configuration
 
-Workspace paths, client behavior, and CLI bounds are loaded as an immutable
-`AocConfig` by `src/aoc/config.py` from `.aoc/settings.toml` (merged with
-package defaults).
-
-Default configuration:
+Configuration values are loaded from `.aoc/settings.toml` and merged with the
+package defaults. Paths resolving outside the workspace are rejected.
 
 ```toml
 [defaults]
@@ -148,10 +115,10 @@ root = "puzzles"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
+samples = "samples"
 tests = "tests"
 
 [files]
-test_file = "test.cover"
 readme = "README.md"
 
 [cli]
@@ -168,32 +135,28 @@ timeout = 15.0
 backoff = 1.0
 ```
 
-You can customize these values to adapt the directory structure and file names
-within the workspace (paths resolving outside the workspace are rejected). Note
-that `tests` is resolved relative to data (`data/tests/<year>.in`), solution
-modules live under `puzzles/<year>/day_<DD>.py`, and `max_day` applies starting
-from `start_year` (`2025` onward).
+- `defaults.samples` (`samples`) resolves per puzzle as `data/<year>/samples/<day>.in`
+  for sample runs (`-t`).
+- `defaults.tests` (`tests`) resolves as `data/tests/<year>.in` for expected
+  answers (`-s`).
+- `cli.max_day` (`12`) applies from `start_year` (`2025`) onward; earlier years
+  use `old_max_day` (`25`).
 
 ## Usage
 
 ### Initialize a puzzle
 
-Run the main script to initialize puzzle files and directories:
-
 ```sh
 uv run aoc -n
 ```
 
-> [!NOTE]
->
-> Initializing a puzzle:
->
-> - Creates `puzzles/<year>/day_<DD>.py` only if it does not already exist.
-> - Creates `data/tests/<year>.in` as an empty file only if it does not already exist, preserving existing expected answers.
-> - Writes or updates `data/<year>/inputs/<DD>.in` and `data/<year>/readmes/<DD>.md`.
-> - Appends a puzzle entry to `puzzles/<year>/README.md`.
+- Creates `puzzles/<year>/day_<DD>.py`, `data/<year>/samples/<DD>.in` and
+  `data/tests/<year>.in` only if missing.
+- Writes or updates `data/<year>/inputs/<DD>.in` and `data/<year>/readmes/<DD>.md`.
+- Adds or updates the entry in `puzzles/<year>/README.md` and syncs the
+  workspace `README.md` index.
 
-Each generated puzzle module starts with:
+Generated solution template:
 
 ```py
 def _parse(data):
@@ -210,10 +173,9 @@ def part_two(data):
 
 ### Run solutions
 
-#### Run using sample data
+#### Run using sample input
 
-Add sample input to `test.cover` (configured via `files.test_file` in
-`.aoc/settings.toml`) at the workspace root, then execute:
+Place sample puzzle data in `data/<year>/samples<DD>.in`, then run:
 
 ```sh
 uv run aoc -t
@@ -221,7 +183,7 @@ uv run aoc -t
 
 #### Run using downloaded input
 
-Execute the solution with the corresponding input file:
+Execute a solution using your personalized puzzle input:
 
 ```sh
 uv run aoc -r
@@ -229,13 +191,13 @@ uv run aoc -r
 
 #### Run a specific puzzle
 
-Pass the year and day as arguments:
+Pass the year and day as positional arguments:
 
 ```sh
-uv run aoc 2024 4
+uv run aoc 2022 4
 ```
 
-This executes the solution for December 4th, 2024. You can also combine
+This executes the solution for December 4th, 2022. You can also combine
 `<yyyy> <dd>` with action flags such as `-n`, `-u`, or `-d` when targeting a
 specific puzzle.
 
@@ -266,17 +228,17 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 ## Command reference
 
-|                  Command | Description                               |
-| -----------------------: | :---------------------------------------- |
-|        `uv run aoc init` | Initialize workspace and `.aoc` config    |
-|          `uv run aoc -n` | Initialize puzzle file and download input |
-|          `uv run aoc -u` | Update or regenerate puzzle README file   |
-|          `uv run aoc -t` | Run using sample data                     |
-|          `uv run aoc -r` | Run using downloaded input                |
-|          `uv run aoc -d` | Download puzzle input                     |
-|          `uv run aoc -a` | Run all available solutions               |
-|          `uv run aoc -s` | Run test suite                            |
-| `uv run aoc <yyyy> <dd>` | Run a specific puzzle (year and day)      |
+|                  Command | Description                                   |
+| -----------------------: | :-------------------------------------------- |
+|        `uv run aoc init` | Initialize workspace and configuration        |
+|          `uv run aoc -n` | Initialize puzzle file and download its input |
+|          `uv run aoc -u` | Update or regenerate puzzle README file       |
+|          `uv run aoc -t` | Run solution with sample input                |
+|          `uv run aoc -r` | Run solution with downloaded puzzle input     |
+|          `uv run aoc -d` | Download puzzle input                         |
+|          `uv run aoc -a` | Run all available solutions                   |
+|          `uv run aoc -s` | Run the automated verification suite          |
+| `uv run aoc <yyyy> <dd>` | Run a specific puzzle (year and day)          |
 
 ## Project Structure
 

@@ -20,6 +20,7 @@ class Data:
 
     def __post_init__(self) -> None:
         self.year = _to_int(self.year)
+        self.day = _to_int(self.day)
 
     def day_data(self, day: int) -> list[str]:
         return get_data(self.config.input_file(self.year, day))
@@ -27,8 +28,11 @@ class Data:
     def input(self) -> list[str]:
         return self.day_data(self.day)
 
+    def day_sample(self, day: int) -> list[str]:
+        return get_data(self.config.sample_file(self.year, day))
+
     def test(self) -> list[str]:
-        return get_data(self.config.sample_file)
+        return self.day_sample(self.day)
 
 
 @dataclass
@@ -41,6 +45,7 @@ class Puzzle:
 
     def __post_init__(self) -> None:
         self.year = _to_int(self.year)
+        self.day = _to_int(self.day)
         self.solutions = get_modules(
             self.year, self.config.max_day_for(self.year), self.config
         )

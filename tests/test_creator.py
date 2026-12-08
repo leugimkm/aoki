@@ -24,6 +24,7 @@ def test_creator_config_for_puzzle_builds_expected_paths_and_entry(
     assert paths.solution_readme == ws / "puzzles" / "2025" / "README.md"
     assert paths.puzzle_input == ws / "data" / "2025" / "inputs" / "07.in"
     assert paths.puzzle_readme == ws / "data" / "2025" / "readmes" / "07.md"
+    assert paths.puzzle_sample == ws / "data" / "2025" / "samples" / "07.in"
     assert paths.puzzle_tests == ws / "data" / "tests" / "2025.in"
     assert paths.readme_entry == (
         "- [Day 07: Bridge Repair](https://adventofcode.com/2025/day/7) "
@@ -73,8 +74,10 @@ def test_create_files_creates_all_artifacts(
     )
     expected_readme = f"# Table of Contents\n\n## 2025\n\n{fc.paths.readme_entry}"
     assert fc.paths.solution_readme.read_text(encoding="utf-8") == expected_readme
+    assert fc.paths.puzzle_sample.exists()
+    assert fc.paths.puzzle_sample.read_text(encoding="utf-8") == ""
     assert fc.paths.puzzle_tests.read_text(encoding="utf-8") == ""
-    assert len(shown) == 5
+    assert len(shown) == 6
 
 
 def test_solution_file_does_not_overwrite_existing(
@@ -88,6 +91,22 @@ def test_solution_file_does_not_overwrite_existing(
     fc.paths.solution_file.write_text(custom_code, encoding="utf-8")
     fc.solution_file()
     assert fc.paths.solution_file.read_text(encoding="utf-8") == custom_code
+    assert any("already exists" in msg for msg in shown)
+
+
+def test_puzzle_sample_creates_empty_file_and_does_not_overwrite_existing(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shown: list[str] = []
+    _patch_show(monkeypatch, shown)
+    fc = FileCreator(config=aoc_config, year=2025, day=1, data="")
+    fc.puzzle_sample()
+    assert fc.paths.puzzle_sample.exists()
+    assert fc.paths.puzzle_sample.read_text(encoding="utf-8") == ""
+    existing_sample = "3   4\n4   3\n"
+    fc.paths.puzzle_sample.write_text(existing_sample, encoding="utf-8")
+    fc.puzzle_sample()
+    assert fc.paths.puzzle_sample.read_text(encoding="utf-8") == existing_sample
     assert any("already exists" in msg for msg in shown)
 
 
@@ -137,4 +156,9 @@ def test_puzzle_readme_and_solution_readme_update_behavior(
     assert (
         fc.paths.solution_readme.read_text(encoding="utf-8")
         == f"# Table of Contents\n\n## 2025\n\n{updated_fc.paths.readme_entry}"
+    )
+    ws_readme = aoc_config.workspace / aoc_config.readme_file
+    assert ws_readme.exists()
+    assert "- [AOC-2025](puzzles/2025/README.md)" in ws_readme.read_text(
+        encoding="utf-8"
     )

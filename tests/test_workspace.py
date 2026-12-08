@@ -5,7 +5,12 @@ import pytest
 from aoc import config as config_mod
 from aoc import workspace as workspace_mod
 from aoc.config import AocConfig
-from aoc.workspace import Workspace
+from aoc.workspace import (
+    Workspace,
+    discover_years,
+    render_toc_section,
+    sync_workspace_readme,
+)
 
 SAMPLE_SETTINGS_TOML = (
     """
@@ -14,10 +19,10 @@ root = "puzzles"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
+samples = "samples"
 tests = "tests"
 
 [files]
-test_file = "test.cover"
 readme = "README.md"
 
 [cli]
@@ -56,11 +61,17 @@ def test_workspace_init_creates_structure_and_returns_config(
     assert ws.config_file.is_file()
     assert ws.config_file.read_text(encoding="utf-8") == SAMPLE_SETTINGS_TOML
     assert ws.env_file.is_file()
-    assert cfg.sample_file.is_file()
     assert cfg.puzzles_dir.is_dir()
     assert (cfg.data_dir / cfg.inputs_dir).is_dir()
     assert (cfg.data_dir / cfg.readmes_dir).is_dir()
+    assert (cfg.data_dir / cfg.samples_dir).is_dir()
     assert (cfg.data_dir / cfg.tests_dir).is_dir()
+    ws_readme = cfg.workspace / cfg.readme_file
+    assert ws_readme.is_file()
+    content = ws_readme.read_text(encoding="utf-8")
+    assert "data/" in content
+    assert ".env" in content
+    assert "AOC-2022" not in content
 
 
 def test_workspace_init_raises_if_already_initialized(
@@ -110,3 +121,27 @@ def test_workspace_defaults_to_cwd_when_root_is_none(
     monkeypatch.chdir(tmp_path)
     ws = Workspace()
     assert ws.root == tmp_path.resolve()
+
+
+def test_discover_years_and_sync_workspace_readme_preserves_custom_notes(
+    aoc_config: AocConfig,
+) -> None:
+    (aoc_config.puzzles_dir / "2024").mkdir(parents=True)
+    (aoc_config.puzzles_dir / "2025").mkdir(parents=True)
+    (aoc_config.puzzles_dir / "notes").mkdir(parents=True)
+    assert discover_years(aoc_config) == [2024, 2025]
+    readme_path = aoc_config.workspace / aoc_config.readme_file
+    readme_path.write_text(
+        "# Custom Header\n\nKeep this note.\n\n"
+        "<!-- AOC:TOC:START -->\nold\n<!-- AOC:TOC:END -->\n\nFooter note.\n",
+        encoding="utf-8",
+    )
+    sync_workspace_readme(aoc_config)
+    updated = readme_path.read_text(encoding="utf-8")
+    assert "# Custom Header" in updated
+    assert "Keep this note." in updated
+    assert "Footer note." in updated
+    assert "- [AOC-2024](puzzles/2024/README.md)" in updated
+    assert "- [AOC-2025](puzzles/2025/README.md)" in updated
+    assert "- [AOC-2022](puzzles/2022/README.md)" not in updated
+    assert "old" not in render_toc_section(aoc_config)

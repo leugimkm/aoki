@@ -27,14 +27,18 @@ def _clear_year_modules(year: int, max_day: int) -> None:
 def test_data_reads_day_input_and_sample_file(aoc_config: AocConfig) -> None:
     day1_input = aoc_config.input_file(2025, 1)
     day2_input = aoc_config.input_file(2025, 2)
+    sample_file = aoc_config.sample_file(2025, 1)
     day1_input.parent.mkdir(parents=True, exist_ok=True)
+    day2_input.parent.mkdir(parents=True, exist_ok=True)
+    sample_file.parent.mkdir(parents=True, exist_ok=True)
     day1_input.write_text("line1\nline2\n", encoding="utf-8")
     day2_input.write_text("other\n", encoding="utf-8")
-    aoc_config.sample_file.write_text("sample_a\nsample_b\n", encoding="utf-8")
+    sample_file.write_text("sample_a\nsample_b\n", encoding="utf-8")
     data = Data(config=aoc_config, year=cast(int, "2025"), day=1)
     assert data.year == 2025
     assert data.input() == ["line1", "line2"]
     assert data.day_data(2) == ["other"]
+    assert data.day_sample(1) == ["sample_a", "sample_b"]
     assert data.test() == ["sample_a", "sample_b"]
 
 

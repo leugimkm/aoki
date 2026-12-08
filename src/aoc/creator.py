@@ -5,6 +5,7 @@ from typing import Self
 
 from .config import AocConfig
 from .utils import create_file, show
+from .workspace import sync_workspace_readme
 
 TEMPLATE = dedent("""\
 def _parse(data):
@@ -27,6 +28,7 @@ class CreatorConfig:
     readme_entry: str
     puzzle_input: Path
     puzzle_readme: Path
+    puzzle_sample: Path
     puzzle_tests: Path
 
     @classmethod
@@ -44,6 +46,7 @@ class CreatorConfig:
             ),
             puzzle_input=config.input_file(year, day),
             puzzle_readme=config.puzzle_readme(year, day),
+            puzzle_sample=config.sample_file(year, day),
             puzzle_tests=config.expected_answers(year),
         )
 
@@ -75,10 +78,14 @@ class FileCreator:
         self.solution_file()
         self.solution_readme()
         self.puzzle_readme()
+        self.puzzle_sample()
         self.puzzle_tests()
 
     def solution_file(self) -> None:
         self._create_if_missing(self.paths.solution_file, TEMPLATE, "Solution file")
+
+    def puzzle_sample(self) -> None:
+        self._create_if_missing(self.paths.puzzle_sample, "", "Puzzle sample file")
 
     def puzzle_tests(self) -> None:
         self._create_if_missing(self.paths.puzzle_tests, "", "Puzzle tests file")
@@ -101,6 +108,7 @@ class FileCreator:
             readme.write_text("".join(updated_lines), encoding="utf-8")
         else:
             create_file(readme, content=self.paths.readme_entry, mode="a")
+        sync_workspace_readme(self.config)
         show("Solution README has been updated!")
 
     def puzzle_input(self) -> None:

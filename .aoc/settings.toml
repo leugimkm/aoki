@@ -3,6 +3,7 @@ root = "puzzles"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
+samples = "samples"
 tests = "tests"
 
 [client]
@@ -13,7 +14,6 @@ timeout = 15.0
 backoff = 1.0
 
 [files]
-test_file = "test.cover"
 readme = "README.md"
 
 [cli]

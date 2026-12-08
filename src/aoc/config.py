@@ -22,8 +22,8 @@ class AocConfig:
     data_dir: Path
     inputs_dir: Path
     readmes_dir: Path
+    samples_dir: Path
     tests_dir: Path
-    test_file: Path
     readme_file: Path
     old_start_year: int
     old_max_day: int
@@ -36,14 +36,15 @@ class AocConfig:
     backoff: float
 
     @property
-    def sample_file(self) -> Path:
-        return self.data_dir / self.test_file
-
-    @property
     def data_subdirs(self) -> tuple[Path, ...]:
         return tuple(
             self.data_dir / subdir
-            for subdir in (self.inputs_dir, self.readmes_dir, self.tests_dir)
+            for subdir in (
+                self.inputs_dir,
+                self.readmes_dir,
+                self.samples_dir,
+                self.tests_dir,
+            )
         )
 
     def get_url(self, year: int, day: int) -> str:
@@ -54,6 +55,9 @@ class AocConfig:
 
     def puzzle_readme(self, year: int, day: int) -> Path:
         return self.data_dir / str(year) / self.readmes_dir / f"{day:02}.md"
+
+    def sample_file(self, year: int, day: int) -> Path:
+        return self.data_dir / str(year) / self.samples_dir / f"{day:02}.in"
 
     def solution_file(self, year: int, day: int) -> Path:
         return self.puzzles_dir / str(year) / f"day_{day:02}.py"
@@ -108,9 +112,9 @@ def load_config(workspace: Path) -> AocConfig:
         data_dir=_workspace_path(ws, defaults["data"]),
         inputs_dir=Path(defaults["inputs"]),
         readmes_dir=Path(defaults["readmes"]),
+        samples_dir=Path(defaults["samples"]),
         tests_dir=Path(defaults["tests"]),
-        test_file=_relative_workspace_file(ws, files_cfg["test_file"]),
-        readme_file=Path(files_cfg["readme"]),
+        readme_file=_relative_workspace_file(ws, files_cfg["readme"]),
         old_start_year=cli["old_start_year"],
         old_max_day=cli["old_max_day"],
         start_year=cli["start_year"],

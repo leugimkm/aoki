@@ -13,7 +13,7 @@ timeout = 15.0
 backoff = 1.0
 
 [files]
-test_file = "test.cover"
+test_file = "sample.cover"
 readme = "README.md"
 
 [cli]

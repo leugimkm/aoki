@@ -1,3 +1,4 @@
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -8,12 +9,12 @@ from aoc.config import AocConfig, load_config
 
 def test_aoc_config_paths_and_helpers(aoc_config: AocConfig) -> None:
     ws = aoc_config.workspace
-    assert aoc_config.sample_file == ws / "data" / "test.cover"
     assert aoc_config.get_url(2025, 3) == "https://adventofcode.com/2025/day/3"
     assert aoc_config.input_file(2025, 3) == ws / "data" / "2025" / "inputs" / "03.in"
     assert (
         aoc_config.puzzle_readme(2025, 3) == ws / "data" / "2025" / "readmes" / "03.md"
     )
+    assert aoc_config.sample_file(2025, 3) == ws / "data" / "2025" / "samples" / "03.in"
     assert aoc_config.solution_file(2025, 3) == ws / "puzzles" / "2025" / "day_03.py"
     assert aoc_config.solution_readme(2025) == ws / "puzzles" / "2025" / "README.md"
     assert aoc_config.expected_answers(2025) == ws / "data" / "tests" / "2025.in"
@@ -46,10 +47,10 @@ root = "puzzles"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
+samples = "samples"
 tests = "tests"
 
 [files]
-test_file = "test.cover"
 readme = "README.md"
 
 [cli]
@@ -66,7 +67,7 @@ timeout = 15.0
 backoff = 1.0
 """.strip()
     monkeypatch.setattr(
-        config_mod, "_load_defaults", lambda: __import__("tomllib").loads(defaults_toml)
+        config_mod, "_load_defaults", lambda: tomllib.loads(defaults_toml)
     )
     ws = tmp_path / "workspace"
     (ws / ".aoc").mkdir(parents=True)
@@ -75,6 +76,7 @@ backoff = 1.0
 [defaults]
 root = "custom_puzzles"
 data = "custom_data"
+samples = "custom_samples"
 
 [client]
 user_agent = "custom-agent/2.0"
@@ -88,6 +90,8 @@ retries = 5
     assert cfg.puzzles_dir == (ws / "custom_puzzles").resolve()
     assert cfg.data_dir == (ws / "custom_data").resolve()
     assert cfg.inputs_dir == Path("inputs")
+    assert cfg.samples_dir == Path("custom_samples")
+    assert cfg.data_dir / cfg.samples_dir in cfg.data_subdirs
     assert cfg.user_agent == "custom-agent/2.0"
     assert cfg.retries == 5
     assert cfg.timeout == 15.0
@@ -105,9 +109,10 @@ def test_load_config_rejects_path_outside_workspace(
                 "data": "data",
                 "inputs": "inputs",
                 "readmes": "readmes",
+                "samples": "samples",
                 "tests": "tests",
             },
-            "files": {"test_file": "test.cover", "readme": "README.md"},
+            "files": {"readme": "README.md"},
             "cli": {
                 "old_start_year": 2015,
                 "old_max_day": 25,
