@@ -69,10 +69,16 @@ class AocConfig:
 
 
 def _workspace_path(workspace: Path, value: str) -> Path:
-    path = (workspace / Path(value).expanduser()).resolve()
-    if not path.is_relative_to(workspace):
+    ws_root = workspace.resolve()
+    path = (ws_root / Path(value).expanduser()).resolve()
+    if not path.is_relative_to(ws_root):
         raise ValueError(f"Path '{value}' resolves outside the workspace.")
     return path
+
+
+def _relative_workspace_file(workspace: Path, value: str) -> Path:
+    ws_root = workspace.resolve()
+    return _workspace_path(ws_root, value).relative_to(ws_root)
 
 
 def load_config(workspace: Path) -> AocConfig:
@@ -96,7 +102,6 @@ def load_config(workspace: Path) -> AocConfig:
         cfg["files"],
         cfg["cli"],
     )
-    validated_test_file = _workspace_path(ws, files_cfg["test_file"]).relative_to(ws)
     return AocConfig(
         workspace=ws,
         puzzles_dir=_workspace_path(ws, defaults["root"]),
@@ -104,7 +109,7 @@ def load_config(workspace: Path) -> AocConfig:
         inputs_dir=Path(defaults["inputs"]),
         readmes_dir=Path(defaults["readmes"]),
         tests_dir=Path(defaults["tests"]),
-        test_file=validated_test_file,
+        test_file=_relative_workspace_file(ws, files_cfg["test_file"]),
         readme_file=Path(files_cfg["readme"]),
         old_start_year=cli["old_start_year"],
         old_max_day=cli["old_max_day"],
