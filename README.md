@@ -1,4 +1,4 @@
-# AOKI - Advent of Kode Interface
+# AoKI - Advent of Kode Interface
 
 ![PyPI](https://img.shields.io/pypi/v/aoki)
 ![Python](https://img.shields.io/pypi/pyversions/aoki)
@@ -14,12 +14,12 @@
 
 **A command-line toolkit for automating Advent of Code workflows.**
 
-`AOKI` provides a unified command-line interface for managing
+`aoki` provides a unified command-line interface (CLI) for managing
 [Advent of Code](https://adventofcode.com)
 workspaces, initializing puzzles, downloading personalized inputs, running
 solutions, and verifying answers.
 
-Focus on solving puzzles. Let `AOKI` handle the workflow.
+Focus on solving puzzles. Let `aoki` handle the workflow.
 
 ## Getting Started
 
@@ -31,39 +31,31 @@ Focus on solving puzzles. Let `AOKI` handle the workflow.
 
 ### Installation
 
-`AOKI` is distributed through [PyPI](https://pypi.org/project/aoki/).
+`aoki` is distributed through [PyPI](https://pypi.org/project/aoki/).
 Using a virtual environment is recommended to keep dependencies isolated.
-
-- Create a virtual environment using **uv** (`uv venv`) or **pip** (`python -m venv .venv`).
-- Activate the environment:
-  - `source .venv/bin/activate` for Linux/macOS.
-  - `.venv\Scripts\activate` for Windows.
 
 #### Using uv (recommended)
 
 ```bash
-uv pip install aoki
+uv init --bare && uv add aoki
 ```
 
-Alternatively, add it as a project dependency:
-
-```bash
-uv add aoki
-```
+> [!TIP]
+> Alternatively, install `aoki` as an isolated CLI tool (`uv tool install aoki`)
+> or run `aoki` directly in an ephemeral environment
+> (`uvx aoki [command] [arguments]`) without installing.
 
 #### Using pip
 
-```bash
-python -m pip install aoki
-```
+- Create a virtual environment: `python -m venv .venv`.
+- Activate the virtual environment:
+  - Linux/macOS: `source .venv/bin/activate`.
+  - Windows: `.venv\Scripts\activate`.
+- Then execute:
 
-#### Global installation with uv
-
-Alternatively, install `AOKI` as an isolated CLI tool:
-
-```bash
-uv tool install aoki
-```
+  ```bash
+  python -m pip install aoki
+  ```
 
 ### Initialize the workspace
 
@@ -81,7 +73,9 @@ This initializes the workspace by creating:
 - `puzzles/`: solution modules organized by year and day.
 - `README.md`: workspace documentation with privacy notes and a dynamic year index.
 
-### Generated Workspace Layout
+> [!IMPORTANT]
+> `aoki init` must be executed once per workspace; most commands require an
+> initialized workspace.
 
 ```text
 <workspace>/
@@ -90,23 +84,23 @@ This initializes the workspace by creating:
 ├── .env
 ├── README.md
 ├── data/
-│   ├── <YYYY>/
+│   ├── <yyyy>/
 │   │   ├── inputs/
-│   │   │   ├── <DD>.in
+│   │   │   ├── <dd>.in
 │   │   │   └── ...
 │   │   ├── readmes/
-│   │   │   ├── <DD>.md
+│   │   │   ├── <dd>.md
 │   │   │   └── ...
 │   │   └── samples/
-│   │       ├── <DD>.in
+│   │       ├── <dd>.in
 │   │       └── ...
 │   ├── ...
 │   └── tests/
 │       ├── <YYYY>.in
 │       └── ...
 └── puzzles/
-    ├── <YYYY>/
-    │   ├── day_<DD>.py
+    ├── <yyyy>/
+    │   ├── day_<dd>.py
     │   ├── ...
     │   └── README.md
     └── ...
@@ -116,8 +110,8 @@ Actual files and directories depend on the initialized puzzles and configuration
 
 > [!IMPORTANT]
 > `data/` stores personal inputs, puzzle descriptions, sample inputs, and
-> expected answers. Keep it separate (private repo or Git submodule) or ignored
-> in Git to avoid publishing personal data or copyrighted puzzle descriptions
+> expected answers. Keep `data/` in a private repository, a private Git submodule,
+> or exclude it from version control entirely
 > (see the Advent of Code [FAQ](https://adventofcode.com/2026/about#faq_copying)).
 
 ## Configuration
@@ -166,9 +160,9 @@ timeout = 15.0
 backoff = 1.0
 ```
 
-- `defaults.samples` (`samples`) resolves per puzzle as `data/<year>/samples/<day>.in`
+- `defaults.samples` (`samples`) resolves per puzzle as `data/<yyyy>/samples/<dd>.in`
   for sample runs (`-t`).
-- `defaults.tests` (`tests`) resolves as `data/tests/<year>.in`
+- `defaults.tests` (`tests`) resolves as `data/tests/<yyyy>.in`
   for expected answers (`-s`).
 - `cli.max_day` (`12`) applies from `start_year` (`2025`) onward; earlier years
   use `old_max_day` (`25`).
@@ -183,10 +177,10 @@ Create the solution module and retrieve the corresponding puzzle resources:
 aoki -n
 ```
 
-- Creates `puzzles/<year>/day_<DD>.py`, `data/<year>/samples/<DD>.in` and
-  `data/tests/<year>.in` only if missing.
-- Writes or updates `data/<year>/inputs/<DD>.in` and `data/<year>/readmes/<DD>.md`.
-- Adds or updates the entry in `puzzles/<year>/README.md` and syncs the
+- Creates `puzzles/<yyyy>/day_<dd>.py`, `data/<yyyy>/samples/<dd>.in` and
+  `data/tests/<yyyy>.in` only if missing.
+- Writes or updates `data/<yyyy>/inputs/<dd>.in` and `data/<yyyy>/readmes/<dd>.md`.
+- Adds or updates the entry in `puzzles/<yyyy>/README.md` and syncs the
   workspace `README.md` index.
 
 Generated solution template:
@@ -208,7 +202,7 @@ def part_two(data):
 
 #### Run using sample input
 
-Place sample puzzle data in `data/<year>/samples/<DD>.in`, then run:
+Place sample puzzle data in `data/<yyyy>/samples/<dd>.in`, then run:
 
 ```bash
 aoki -t
@@ -224,7 +218,7 @@ aoki -r
 
 #### Run a specific puzzle
 
-Pass the year and day as positional arguments:
+Pass the year (`yyyy`) and day (`dd`) as positional arguments:
 
 ```bash
 aoki 2022 4
@@ -232,11 +226,11 @@ aoki 2022 4
 
 This executes the solution for December 4th, 2022. You can also combine
 `<yyyy> <dd>` with action flags such as `-n`, `-u`, or `-d` when targeting a
-specific puzzle.
+specific puzzle. Only one action flag can be used at a time.
 
 #### Verify puzzle answers
 
-Expected answers for each year are stored in `data/tests/<year>.in`, with one
+Expected answers for each year are stored in `data/tests/<yyyy>.in`, with one
 line per puzzle using `|` to separate `part_one` and `part_two`:
 
 ```text
@@ -250,7 +244,7 @@ Example:
 10 | 20
 ```
 
-Add your expected answers to `data/tests/<year>.in` and run the verification
+Add your expected answers to `data/tests/<yyyy>.in` and run the verification
 suite to validate puzzle solutions:
 
 ```bash
@@ -267,10 +261,11 @@ This verifies both puzzle parts across the configured solutions for the selected
 |          `aoki -n` | Create puzzle files, download input, and open puzzle page |
 |          `aoki -t` | Run solution with sample data                             |
 |          `aoki -r` | Run solution with downloaded puzzle input                 |
-|          `aoki -a` | Run all available solutions                               |
+|          `aoki -a` | Run all available solutions for the selected year         |
 |          `aoki -d` | Download puzzle input                                     |
 |          `aoki -u` | Update or regenerate puzzle README file                   |
 |          `aoki -s` | Verify solutions against expected answers                 |
+|          `aoki -h` | Show CLI help message and exit                            |
 | `aoki <yyyy> <dd>` | Run a specific puzzle (year and day)                      |
 
 ## Project Structure
