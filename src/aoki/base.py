@@ -11,7 +11,7 @@ _ACTIONS: tuple[tuple[str, str, str, str], ...] = (
     ("-t", "--test", "test", "Run the solution using sample data"),
     ("-d", "--download", "download", "Download puzzle input"),
     ("-u", "--update", "update", "Update or regenerate puzzle README file"),
-    ("-s", "--suite", "suite", "Run the full test suite"),
+    ("-s", "--suite", "suite", "Verify solutions against expected answers"),
 )
 
 
@@ -25,7 +25,7 @@ def _build_parser(
             """\
             [A]dvent [o]f [K]ode [I]nterface
             --------------------------------
-                A CLI tool for automating Advent of Code workflows.
+                A CLI toolkit for automating Advent of Code workflows.
             """
         ),
     )

@@ -1,3 +1,5 @@
+# AOKI - Advent of Kode Interface
+
 ![maintenance](https://img.shields.io/maintenance/yes/2026)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
@@ -7,29 +9,40 @@
     ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▓ ▓▓▓▓   ▓▓▓▌  ▓▓▓▓
     ████   ████ ▀███▄▄▄███▀ ████   ████ ▄████▄
 
-A command-line toolkit for managing [Advent of Code](https://adventofcode.com)
-workspaces, downloading personalized puzzle inputs, running solutions, and
-verifying answers from your terminal.
+**A command-line toolkit for automating Advent of Code workflows.**
+
+`AOKI` provides a unified command-line interface for managing
+[Advent of Code](https://adventofcode.com)
+workspaces, initializing puzzles, downloading personalized inputs, running
+solutions, and verifying answers.
+
+Focus on solving puzzles. Let `AOKI` handle the workflow.
 
 ## Getting Started
 
 ### Requirements
 
-- **Python** version compatible with `pyproject.toml`.
+- **Python** version compatible with `pyproject.toml` (3.12 or later).
 - **[uv](https://docs.astral.sh/uv/)** or **pip**.
 - An [Advent of Code](https://adventofcode.com) account and session cookie.
 
 ### Installation
 
-#### Using uv
+`AOKI` is distributed through [PyPI](https://pypi.org/project/aoki/).
+Using a virtual environment is recommended to keep dependencies isolated.
 
-Install globally as a CLI tool:
+- Create a virtual environment using **uv** (`uv venv`) or **pip** (`python -m venv .venv`).
+- Activate the environment:
+  - `source .venv/bin/activate` for Linux/macOS.
+  - `.venv\Scripts\activate` for Windows.
+
+#### Using uv (recommended)
 
 ```bash
-uv tool install aoki
+uv pip install aoki
 ```
 
-Or add it as a project dependency:
+Alternatively, add it as a project dependency:
 
 ```bash
 uv add aoki
@@ -38,25 +51,34 @@ uv add aoki
 #### Using pip
 
 ```bash
-pip install aoki
+python -m pip install aoki
+```
+
+#### Global installation with uv
+
+Alternatively, install `AOKI` as an isolated CLI tool:
+
+```bash
+uv tool install aoki
 ```
 
 ### Initialize the workspace
 
-Create `.aoki/settings.toml`, `.env`, `data/` subdirectories, `puzzles/`, and the
-workspace `README.md` (with privacy notes and a dynamic year index):
+Navigate to the directory where you want your Advent of Code workspace and run:
 
 ```bash
-uv run aoki init
+aoki init
 ```
 
-### Generated Workspace Layout
+This initializes the workspace by creating:
 
-The CLI organizes the workspace into three main areas:
-
-- `.aoki/`: workspace configuration (`settings.toml`).
-- `data/`: puzzle inputs, readmes, samples, and expected answers.
+- `.aoki/settings.toml`: workspace configuration (`settings.toml`).
+- `.env`: environment variables.
+- `data/`: puzzle inputs, descriptions, samples and expected answers.
 - `puzzles/`: solution modules organized by year and day.
+- `README.md`: workspace documentation with privacy notes and a dynamic year index.
+
+### Generated Workspace Layout
 
 ```text
 <workspace>/
@@ -87,18 +109,15 @@ The CLI organizes the workspace into three main areas:
     └── ...
 ```
 
-> [!NOTE]
-> Actual files and directories depend on the initialized puzzles and configuration.
+Actual files and directories depend on the initialized puzzles and configuration.
 
 > [!IMPORTANT]
-> `data/` stores personal inputs, puzzle descriptions, samples inputs, and
-> expected answers. Keep it separate or ignored in Git to avoid publishing
-> personal data or copyrighted puzzle descriptions (see the Advent of Code
-> [FAQ](https://adventofcode.com/2026/about#faq_copying)).
->
-> If you use a private data submodule, run
-> `git submodule update --init --recursive`; otherwise `uv run aoki -n` creates
-> the local data structure for your account.
+> `data/` stores personal inputs, puzzle descriptions, sample inputs, and
+> expected answers. Keep it separate (private repo or Git submodule) or ignored
+> in Git to avoid publishing personal data or copyrighted puzzle descriptions
+> (see the Advent of Code [FAQ](https://adventofcode.com/2026/about#faq_copying)).
+
+## Configuration
 
 ### Configure your session cookie
 
@@ -113,7 +132,7 @@ The CLI organizes the workspace into three main areas:
 > [!IMPORTANT]
 > Keep `.env` private and never commit your session cookie.
 
-### Configuration
+### Settings
 
 Configuration values are loaded from `.aoki/settings.toml` and merged with the
 package defaults. Paths resolving outside the workspace are rejected.
@@ -155,8 +174,10 @@ backoff = 1.0
 
 ### Initialize a puzzle
 
+Create the solution module and retrieve the corresponding puzzle resources:
+
 ```bash
-uv run aoki -n
+aoki -n
 ```
 
 - Creates `puzzles/<year>/day_<DD>.py`, `data/<year>/samples/<DD>.in` and
@@ -187,7 +208,7 @@ def part_two(data):
 Place sample puzzle data in `data/<year>/samples/<DD>.in`, then run:
 
 ```bash
-uv run aoki -t
+aoki -t
 ```
 
 #### Run using downloaded input
@@ -195,7 +216,7 @@ uv run aoki -t
 Execute a solution using your personalized puzzle input:
 
 ```bash
-uv run aoki -r
+aoki -r
 ```
 
 #### Run a specific puzzle
@@ -203,14 +224,14 @@ uv run aoki -r
 Pass the year and day as positional arguments:
 
 ```bash
-uv run aoki 2022 4
+aoki 2022 4
 ```
 
 This executes the solution for December 4th, 2022. You can also combine
 `<yyyy> <dd>` with action flags such as `-n`, `-u`, or `-d` when targeting a
 specific puzzle.
 
-#### Run automated tests
+#### Verify puzzle answers
 
 Expected answers for each year are stored in `data/tests/<year>.in`, with one
 line per puzzle using `|` to separate `part_one` and `part_two`:
@@ -230,24 +251,24 @@ Add your expected answers to `data/tests/<year>.in` and run the verification
 suite to validate puzzle solutions:
 
 ```bash
-uv run aoki -s
+aoki -s
 ```
 
-This allows you to verify both `part_one` and `part_two` across multiple puzzles.
+This verifies both puzzle parts across the configured solutions for the selected year.
 
 ## Command reference
 
-|                   Command | Description                                   |
-| ------------------------: | :-------------------------------------------- |
-|        `uv run aoki init` | Initialize workspace and configuration        |
-|          `uv run aoki -n` | Initialize puzzle file and download its input |
-|          `uv run aoki -u` | Update or regenerate puzzle README file       |
-|          `uv run aoki -t` | Run solution with sample input                |
-|          `uv run aoki -r` | Run solution with downloaded puzzle input     |
-|          `uv run aoki -d` | Download puzzle input                         |
-|          `uv run aoki -a` | Run all available solutions                   |
-|          `uv run aoki -s` | Run the automated verification suite          |
-| `uv run aoki <yyyy> <dd>` | Run a specific puzzle (year and day)          |
+|            Command | Description                                               |
+| -----------------: | :-------------------------------------------------------- |
+|        `aoki init` | Initialize workspace and configuration                    |
+|          `aoki -n` | Create puzzle files, download input, and open puzzle page |
+|          `aoki -t` | Run solution with sample data                             |
+|          `aoki -r` | Run solution with downloaded puzzle input                 |
+|          `aoki -a` | Run all available solutions                               |
+|          `aoki -d` | Download puzzle input                                     |
+|          `aoki -u` | Update or regenerate puzzle README file                   |
+|          `aoki -s` | Verify solutions against expected answers                 |
+| `aoki <yyyy> <dd>` | Run a specific puzzle (year and day)                      |
 
 ## Project Structure
 
@@ -289,12 +310,13 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 
 ## Contributing
 
-Contributions are welcome! Whether it's fixing a bug, improving existing
-functionality, or proposing a new feature, your help is appreciated.
+Contributions are welcome! Whether you're fixing a bug, improving existing
+functionality, enhancing documentation, or proposing a new feature, your help
+is appreciated.
 
 ### Local setup
 
-Clone the repository and synchronize dependencies:
+Clone the repository and synchronize the development environment:
 
 ```bash
 git clone https://github.com/leugimkm/aoki.git && cd aoki && uv sync
