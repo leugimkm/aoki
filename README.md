@@ -1,5 +1,8 @@
 # AOKI - Advent of Kode Interface
 
+![PyPI](https://img.shields.io/pypi/v/aoki)
+![Python](https://img.shields.io/pypi/pyversions/aoki)
+![CI](https://github.com/leugimkm/aoki/actions/workflows/ci.yml/badge.svg)
 ![maintenance](https://img.shields.io/maintenance/yes/2026)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
