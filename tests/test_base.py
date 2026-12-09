@@ -4,7 +4,7 @@ from collections.abc import Callable
 import pytest
 
 from aoki import base as base_mod
-from aoki.base import parse_args, parse_init
+from aoki.base import build_help, parse_args, parse_init
 from aoki.config import AocConfig
 
 
@@ -14,6 +14,32 @@ def _set_argv(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
 
 def _set_today(monkeypatch: pytest.MonkeyPatch, year: int = 2026, day: int = 6) -> None:
     monkeypatch.setattr(base_mod, "get_date", lambda: (year, day))
+
+
+@pytest.mark.parametrize("help_flag", ["-h", "--help"])
+def test_build_help_displays_usage_and_exits_zero(
+    capsys: pytest.CaptureFixture[str], help_flag: str
+) -> None:
+    parser = build_help()
+    with pytest.raises(SystemExit) as exc_info:
+        parser.parse_args([help_flag])
+    assert exc_info.value.code == 0
+    captured = capsys.readouterr()
+    assert "[A]dvent [o]f [K]ode [I]nterface" in captured.out
+    assert "--new" in captured.out
+    assert "--suite" in captured.out
+
+
+def test_build_help_parses_year_day_and_action_without_config() -> None:
+    args = build_help().parse_args(["2025", "4", "--test"])
+    assert args.year == 2025
+    assert args.day == 4
+    assert args.test is True
+
+
+def test_build_help_rejects_mutually_exclusive_flags() -> None:
+    with pytest.raises(SystemExit):
+        build_help().parse_args(["--run", "--test"])
 
 
 def test_parse_init_accepts_init_command(monkeypatch: pytest.MonkeyPatch) -> None:

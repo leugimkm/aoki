@@ -1,3 +1,4 @@
+import logging
 import sys
 from argparse import Namespace
 from types import SimpleNamespace
@@ -23,6 +24,55 @@ def _ns(**overrides: object) -> Namespace:
     }
     base.update(overrides)
     return Namespace(**base)
+
+
+@pytest.mark.parametrize("help_flag", ["-h", "--help"])
+def test_main_help_bypasses_workspace_discovery(
+    monkeypatch: pytest.MonkeyPatch, help_flag: str
+) -> None:
+    events: list[str] = []
+
+    class FakeParser:
+        def parse_args(self) -> Namespace:
+            events.append("parse_help")
+            return _ns()
+
+    class FakeWorkspace:
+        @classmethod
+        def discover(cls):
+            events.append("discover")
+            return cls()
+
+    monkeypatch.setattr(sys, "argv", ["aoc", help_flag])
+    monkeypatch.setattr(main_mod, "build_help", lambda: FakeParser())
+    monkeypatch.setattr(main_mod, "Workspace", FakeWorkspace)
+    main_mod.main()
+    assert events == ["parse_help"]
+
+
+def test_main_missing_workspace_exits_with_code_one(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    events: list[str] = []
+
+    class FakeWorkspace:
+        @classmethod
+        def discover(cls):
+            events.append("discover")
+            raise FileNotFoundError(
+                "No workspace found in /tmp/project. Run 'aoki init' first."
+            )
+
+    monkeypatch.setattr(sys, "argv", ["aoc"])
+    monkeypatch.setattr(main_mod, "Workspace", FakeWorkspace)
+    with (
+        caplog.at_level(logging.ERROR, logger="aoki.__main__"),
+        pytest.raises(SystemExit) as exc_info,
+    ):
+        main_mod.main()
+    assert exc_info.value.code == 1
+    assert events == ["discover"]
+    assert "No workspace found in /tmp/project. Run 'aoki init' first." in caplog.text
 
 
 def test_main_init_command_initializes_workspace(

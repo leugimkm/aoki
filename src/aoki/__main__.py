@@ -1,12 +1,14 @@
 import logging
 import sys
 
-from .base import parse_args, parse_init
+from .base import build_help, parse_args, parse_init
 from .client import AocClient
 from .models import PuzzleSolver
 from .utils import lazy_factory, show
 from .workflow import download_input, new_puzzle, update_readme
 from .workspace import Workspace
+
+logger = logging.getLogger(__name__)
 
 
 def _configure_logging() -> None:
@@ -15,14 +17,24 @@ def _configure_logging() -> None:
 
 def main() -> None:
     _configure_logging()
+
+    if any(flag in sys.argv[1:] for flag in ("-h", "--help")):
+        build_help().parse_args()
+        return
+
     if len(sys.argv) > 1 and sys.argv[1] == "init":
         parse_init()
         config = Workspace().init()
         show(f"Workspace initialized: {config.workspace}")
         return
 
-    workspace = Workspace.discover()
-    config = workspace.load()
+    try:
+        workspace = Workspace.discover()
+        config = workspace.load()
+    except FileNotFoundError as e:
+        logger.error("Error: %s", e)
+        sys.exit(1)
+
     args = parse_args(config)
     get_client = lazy_factory(lambda: AocClient(config))
     get_solver = lazy_factory(lambda: PuzzleSolver(config, args.year, args.day))
