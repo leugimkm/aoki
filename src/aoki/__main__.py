@@ -2,7 +2,7 @@ import sys
 
 from .base import parse_args, parse_init
 from .client import AocClient
-from .solver import PuzzleSolver
+from .models import PuzzleSolver
 from .utils import lazy_factory, show
 from .workflow import download_input, new_puzzle, update_readme
 from .workspace import Workspace

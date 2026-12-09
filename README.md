@@ -263,7 +263,6 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │       ├── config.py
 │       ├── creator.py
 │       ├── models.py
-│       ├── solver.py
 │       ├── test.py
 │       ├── utils.py
 │       ├── workflow.py
@@ -276,7 +275,6 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 │   ├── test_creator.py
 │   ├── test_main.py
 │   ├── test_models.py
-│   ├── test_solver.py
 │   ├── test_test.py
 │   ├── test_utils.py
 │   ├── test_workflow.py

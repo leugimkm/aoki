@@ -5,8 +5,9 @@ from typing import cast
 
 import pytest
 
+from aoki import models as models_mod
 from aoki.config import AocConfig
-from aoki.models import Data, Puzzle
+from aoki.models import Data, Puzzle, PuzzleSolver
 
 
 def _write_solution(cfg: AocConfig, year: int, day: int, body: str) -> Path:
@@ -22,6 +23,51 @@ def _clear_year_modules(year: int, max_day: int) -> None:
     sys.modules.pop(str(year), None)
     for d in range(1, max_day + 1):
         sys.modules.pop(f"{year}.day_{d:02}", None)
+
+
+def _patch_solver_deps(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    run_result: tuple[int | str, int | str] = (11, 22),
+    all_items: list[tuple[tuple[int | str, int | str], int]] | None = None,
+) -> dict[str, object]:
+    recorded: dict[str, object] = {
+        "puzzle_args": None,
+        "data_args": None,
+        "run_inputs": [],
+        "run_all_arg": None,
+    }
+
+    class FakePuzzle:
+        def __init__(self, config: AocConfig, year: int, day: int) -> None:
+            recorded["puzzle_args"] = (config, year, day)
+
+        def run(self, dataset: list[str]) -> tuple[int | str, int | str]:
+            cast_list = list(recorded["run_inputs"])  # type: ignore[arg-type]
+            cast_list.append(dataset)
+            recorded["run_inputs"] = cast_list
+            return run_result
+
+        def run_all(self, get_day_data):
+            recorded["run_all_arg"] = get_day_data
+            return iter(all_items or [((1, 2), 1), (("a", "b"), 2)])
+
+    class FakeData:
+        def __init__(self, config: AocConfig, year: int, day: int) -> None:
+            recorded["data_args"] = (config, year, day)
+
+        def input(self) -> list[str]:
+            return ["real_1", "real_2"]
+
+        def test(self) -> list[str]:
+            return ["sample_1"]
+
+        def day_data(self, day: int) -> list[str]:
+            return [f"day_{day}"]
+
+    monkeypatch.setattr(models_mod, "Puzzle", FakePuzzle)
+    monkeypatch.setattr(models_mod, "Data", FakeData)
+    return recorded
 
 
 def test_data_reads_day_input_and_sample_file(aoc_config: AocConfig) -> None:
@@ -98,3 +144,64 @@ def test_puzzle_raises_attribute_error_when_part_is_missing(
     puzzle = Puzzle(config=aoc_config, year=2025, day=1)
     with pytest.raises(AttributeError, match="part_two"):
         puzzle.run(["1"])
+
+
+def test_solver_init_sets_attributes_and_instantiates_puzzle_and_data(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorded = _patch_solver_deps(monkeypatch)
+    solver = PuzzleSolver(aoc_config, 2025, 4)
+    assert solver.config is aoc_config
+    assert solver.year == 2025
+    assert solver.day == 4
+    assert recorded["puzzle_args"] == (aoc_config, 2025, 4)
+    assert recorded["data_args"] == (aoc_config, 2025, 4)
+
+
+def test_solver_run_uses_data_input_and_prints_results(
+    aoc_config: AocConfig,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    recorded = _patch_solver_deps(monkeypatch, run_result=(100, 200))
+    solver = PuzzleSolver(aoc_config, 2025, 3)
+    solver.run()
+    assert recorded["run_inputs"] == [["real_1", "real_2"]]
+    out = capsys.readouterr().out
+    assert "--- AOC 2025 ... Day 03 ---" in out
+    assert "Part one: 100" in out
+    assert "Part two: 200" in out
+
+
+def test_solver_run_test_uses_data_test_and_prints_results(
+    aoc_config: AocConfig,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    recorded = _patch_solver_deps(monkeypatch, run_result=("p1", "p2"))
+    solver = PuzzleSolver(aoc_config, 2025, 7)
+    solver.run_test()
+    assert recorded["run_inputs"] == [["sample_1"]]
+    out = capsys.readouterr().out
+    assert "--- AOC 2025 ... Day 07 ---" in out
+    assert "Part one: p1" in out
+    assert "Part two: p2" in out
+
+
+def test_solver_run_all_prints_each_yielded_day(
+    aoc_config: AocConfig,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    recorded = _patch_solver_deps(
+        monkeypatch,
+        all_items=[((10, 20), 1), ((30, 40), 2)],
+    )
+    solver = PuzzleSolver(aoc_config, 2025, 1)
+    solver.run_all()
+    assert callable(recorded["run_all_arg"])
+    out = capsys.readouterr().out
+    assert "--- AOC 2025 ... Day 01 ---" in out
+    assert "Part one: 10\nPart two: 20" in out
+    assert "--- AOC 2025 ... Day 02 ---" in out
+    assert "Part one: 30\nPart two: 40" in out
