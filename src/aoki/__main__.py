@@ -1,3 +1,4 @@
+import logging
 import sys
 
 from .base import parse_args, parse_init
@@ -8,7 +9,12 @@ from .workflow import download_input, new_puzzle, update_readme
 from .workspace import Workspace
 
 
-def main():
+def _configure_logging() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+
+def main() -> None:
+    _configure_logging()
     if len(sys.argv) > 1 and sys.argv[1] == "init":
         parse_init()
         config = Workspace().init()

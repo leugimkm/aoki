@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 from datetime import date
@@ -34,16 +35,29 @@ def test_get_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
     assert utils.get_console_width() == 120
 
 
-def test_show(monkeypatch: pytest.MonkeyPatch) -> None:
-    received: list[tuple[str, int]] = []
+def test_show_alignments_and_edge_cases(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(utils, "get_console_width", lambda: 20)
+    assert utils._show("Test") == f"{'=' * 15} Test"
+    assert utils._show("Test", align="right") == f"{'=' * 15} Test"
+    assert utils._show("Test", align="left") == f"Test {'=' * 15}"
+    monkeypatch.setattr(utils, "get_console_width", lambda: 21)
+    assert utils._show("Test", align="center") == f"{'=' * 7} Test {'=' * 8}"
+    monkeypatch.setattr(utils, "get_console_width", lambda: 5)
+    assert utils._show("Hello Advent of Code") == "Hello Advent of Code"
+    with pytest.raises(ValueError, match="invalid alignment"):
+        utils._show("Test", align="top")
 
-    def fake_text_align(message: str, *, width: int) -> None:
-        received.append((message, width))
 
-    monkeypatch.setattr(utils, "text_align", fake_text_align)
-    monkeypatch.setattr(utils, "get_console_width", lambda: 100)
-    utils.show("Hello Advent of Code")
-    assert received == [("Hello Advent of Code", 100)]
+def test_show_logs_info(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(utils, "get_console_width", lambda: 20)
+    with caplog.at_level(logging.INFO, logger=utils.logger.name):
+        utils.show("Test", align="left")
+    assert any(
+        record.levelno == logging.INFO and record.message == f"Test {'=' * 15}"
+        for record in caplog.records
+    )
 
 
 def test_date_helpers(monkeypatch: pytest.MonkeyPatch) -> None:

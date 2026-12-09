@@ -1,3 +1,4 @@
+import logging
 import re
 import sys
 from collections.abc import Callable
@@ -9,9 +10,10 @@ from types import ModuleType
 
 from bs4 import BeautifulSoup
 from markdownify import markdownify as md
-from prototools import text_align
 
 from .config import AocConfig
+
+logger = logging.getLogger(__name__)
 
 
 def lazy_factory[T](factory: Callable[[], T]) -> Callable[[], T]:
@@ -30,8 +32,25 @@ def get_console_width() -> int:
     return get_terminal_size().columns
 
 
-def show(message: str) -> None:
-    text_align(message, width=get_console_width())
+def _show(text: str, align: str = "right") -> str:
+    if align not in ("left", "center", "right"):
+        raise ValueError(
+            f"invalid alignment: {align!r}; expected 'left', 'center', or 'right'"
+        )
+    available = get_console_width() - len(text) - 2
+    if available < 0:
+        return text
+    if align == "left":
+        return f"{text} {'=' * (available + 1)}"
+    if align == "right":
+        return f"{'=' * (available + 1)} {text}"
+    left = available // 2
+    right = available - left
+    return f"{'=' * left} {text} {'=' * right}"
+
+
+def show(text: str, align: str = "right") -> None:
+    logger.info(_show(text, align))
 
 
 def get_date() -> tuple[int, int]:
@@ -105,4 +124,5 @@ def parse(html: str) -> tuple[str, str]:
             prefix = f"{h1}\n\n" if h1 else ""
             body = f"{prefix}## Part One\n\n{body}"
         parts.append(body)
-    return title, "\n\n---\n\n".join(parts) + "\n" if parts else ""
+    markdown = f"{'\n\n---\n\n'.join(parts)}\n" if parts else ""
+    return title, markdown

@@ -9,7 +9,7 @@
 
 A command-line toolkit for managing [Advent of Code](https://adventofcode.com)
 workspaces, downloading personalized puzzle inputs, running solutions, and
-verify answers from your terminal.
+verifying answers from your terminal.
 
 ## Getting Started
 
@@ -97,7 +97,7 @@ The CLI organizes the workspace into three main areas:
 > [FAQ](https://adventofcode.com/2026/about#faq_copying)).
 >
 > If you use a private data submodule, run
-> `git submodule update --init --recursive`; otherwise `uv run aoc -n` creates
+> `git submodule update --init --recursive`; otherwise `uv run aoki -n` creates
 > the local data structure for your account.
 
 ### Configure your session cookie
@@ -137,7 +137,7 @@ start_year = 2025
 max_day = 12
 
 [client]
-user_agent = "github.com/leugimkm/aoc"
+user_agent = "github.com/leugimkm/aoki"
 rate_limit = 3.0
 retries = 3
 timeout = 15.0
@@ -227,7 +227,7 @@ Example:
 ```
 
 Add your expected answers to `data/tests/<year>.in` and run the verification
-suite to validate puzzle solutions;
+suite to validate puzzle solutions:
 
 ```sh
 uv run aoki -s
@@ -255,18 +255,20 @@ This allows you to verify both `part_one` and `part_two` across multiple puzzles
 .
 ├── .gitignore
 ├── src/
-│   └── aoki/
-│       ├── __init__.py
-│       ├── __main__.py
-│       ├── base.py
-│       ├── client.py
-│       ├── config.py
-│       ├── creator.py
-│       ├── models.py
-│       ├── test.py
-│       ├── utils.py
-│       ├── workflow.py
-│       └── workspace.py
+│   └── aoki/
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── base.py
+│       ├── client.py
+│       ├── config.py
+│       ├── creator.py
+│       ├── models.py
+│       ├── templates
+│       │   └── settings.toml
+│       ├── test.py
+│       ├── utils.py
+│       ├── workflow.py
+│       └── workspace.py
 ├── tests/
 │   ├── conftest.py
 │   ├── test_base.py

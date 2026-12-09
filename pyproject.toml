@@ -1,6 +1,6 @@
 [project]
 name = "aoki"
-version = "0.1.4"
+version = "0.1.0"
 description = "A CLI tool for automating Advent of Code workflows."
 readme = "README.md"
 license = "MIT"
@@ -24,7 +24,6 @@ dependencies = [
   "beautifulsoup4>=4.15.0",
   "markdownify>=1.2.4",
   "python-dotenv>=0.21.1",
-  "prototools==0.1.32.8",
 ]
 
 [project.urls]
