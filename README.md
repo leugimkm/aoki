@@ -25,19 +25,19 @@ verifying answers from your terminal.
 
 Install globally as a CLI tool:
 
-```sh
+```bash
 uv tool install aoki
 ```
 
 Or add it as a project dependency:
 
-```sh
+```bash
 uv add aoki
 ```
 
 #### Using pip
 
-```sh
+```bash
 pip install aoki
 ```
 
@@ -46,7 +46,7 @@ pip install aoki
 Create `.aoki/settings.toml`, `.env`, `data/` subdirectories, `puzzles/`, and the
 workspace `README.md` (with privacy notes and a dynamic year index):
 
-```sh
+```bash
 uv run aoki init
 ```
 
@@ -106,7 +106,7 @@ The CLI organizes the workspace into three main areas:
 - Under **Application** (or **Storage**), open **Cookies** for `https://adventofcode.com`.
 - Copy the `session` cookie value and add it to `.env` in the workspace root:
 
-  ```sh
+  ```bash
   AOC_COOKIE="...your session cookie"
   ```
 
@@ -155,7 +155,7 @@ backoff = 1.0
 
 ### Initialize a puzzle
 
-```sh
+```bash
 uv run aoki -n
 ```
 
@@ -186,7 +186,7 @@ def part_two(data):
 
 Place sample puzzle data in `data/<year>/samples/<DD>.in`, then run:
 
-```sh
+```bash
 uv run aoki -t
 ```
 
@@ -194,7 +194,7 @@ uv run aoki -t
 
 Execute a solution using your personalized puzzle input:
 
-```sh
+```bash
 uv run aoki -r
 ```
 
@@ -202,7 +202,7 @@ uv run aoki -r
 
 Pass the year and day as positional arguments:
 
-```sh
+```bash
 uv run aoki 2022 4
 ```
 
@@ -229,7 +229,7 @@ Example:
 Add your expected answers to `data/tests/<year>.in` and run the verification
 suite to validate puzzle solutions:
 
-```sh
+```bash
 uv run aoki -s
 ```
 
@@ -296,7 +296,7 @@ functionality, or proposing a new feature, your help is appreciated.
 
 Clone the repository and synchronize dependencies:
 
-```sh
+```bash
 git clone https://github.com/leugimkm/aoki.git && cd aoki && uv sync
 ```
 
