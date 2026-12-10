@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a new feature for AoKI.
+title: "[FEATURE]: "
+labels: ["feature"]
+type: feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to improve AoKI? Describe the feature
+        and how it would benefit users.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What problem would this feature solve?
+      placeholder: Is your feature request related to a problem?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the feature you'd like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Have you considered other approaches?
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Add examples, mockups, or other relevant information.
+    validations:
+      required: false

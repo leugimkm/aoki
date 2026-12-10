@@ -1,0 +1,29 @@
+name: Documentation
+description: Report missing, incorrect, or unclear documentation.
+title: "[DOCS]: "
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: location
+    attributes:
+      label: Documentation location
+      description: Which file or section needs improvement?
+      placeholder: README.md, Configuration, Usage...
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue
+    attributes:
+      label: What needs improvement?
+      description: Describe what is missing, incorrect, or unclear.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested changes
+      description: How would you improve the documentation?
+    validations:
+      required: false

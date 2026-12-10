@@ -1,0 +1,28 @@
+name: Enhancement
+description: Suggest an improvement to existing functionality.
+title: "[ENHANCEMENT]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: How does the current functionality work?
+    validations:
+      required: true
+
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Proposed improvement
+      description: How could the existing functionality be improved?
+    validations:
+      required: true
+
+  - type: textarea
+    id: benefits
+    attributes:
+      label: Benefits
+      description: How would this improve the user experience?
+    validations:
+      required: false
