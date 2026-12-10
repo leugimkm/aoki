@@ -1,6 +1,6 @@
 [project]
 name = "aoki"
-version = "0.1.1"
+version = "0.1.2"
 description = "A CLI tool for automating Advent of Code workflows."
 readme = "README.md"
 license = "MIT"

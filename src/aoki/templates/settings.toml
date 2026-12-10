@@ -1,5 +1,5 @@
 [defaults]
-root = "puzzles"
+solutions = "solutions"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"

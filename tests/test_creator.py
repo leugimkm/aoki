@@ -20,8 +20,8 @@ def test_creator_config_for_puzzle_builds_expected_paths_and_entry(
 ) -> None:
     ws = aoc_config.workspace
     paths = CreatorConfig.for_puzzle(aoc_config, 2025, 7, title="Bridge Repair")
-    assert paths.solution_file == ws / "puzzles" / "2025" / "day_07.py"
-    assert paths.solution_readme == ws / "puzzles" / "2025" / "README.md"
+    assert paths.solution_file == ws / "solutions" / "2025" / "day_07.py"
+    assert paths.solution_readme == ws / "solutions" / "2025" / "README.md"
     assert paths.puzzle_input == ws / "data" / "2025" / "inputs" / "07.in"
     assert paths.puzzle_readme == ws / "data" / "2025" / "readmes" / "07.md"
     assert paths.puzzle_sample == ws / "data" / "2025" / "samples" / "07.in"
@@ -126,7 +126,33 @@ def test_puzzle_tests_creates_empty_file_and_does_not_overwrite_existing(
     assert any("already exists" in msg for msg in shown)
 
 
-def test_puzzle_readme_and_solution_readme_update_behavior(
+def test_puzzle_input_and_readme_overwrite_existing(
+    aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shown: list[str] = []
+    _patch_show(monkeypatch, shown)
+    fc = FileCreator(
+        config=aoc_config,
+        year=2025,
+        day=1,
+        data="old input\n",
+        title="Initial Title",
+        content="first version\n",
+    )
+    fc.puzzle_input()
+    fc.puzzle_readme()
+    assert fc.paths.puzzle_input.read_text(encoding="utf-8") == "old input\n"
+    assert fc.paths.puzzle_readme.read_text(encoding="utf-8") == "first version\n"
+    fc.data = "new input\n"
+    fc.content = "updated version\n"
+    fc.puzzle_input()
+    fc.puzzle_readme()
+    assert fc.paths.puzzle_input.read_text(encoding="utf-8") == "new input\n"
+    assert fc.paths.puzzle_readme.read_text(encoding="utf-8") == "updated version\n"
+    assert any("updated" in msg for msg in shown)
+
+
+def test_solution_readme_update_behavior(
     aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _patch_show(monkeypatch)
@@ -138,11 +164,6 @@ def test_puzzle_readme_and_solution_readme_update_behavior(
         title="Initial Title",
         content="first version\n",
     )
-    fc.puzzle_readme()
-    assert fc.paths.puzzle_readme.read_text(encoding="utf-8") == "first version\n"
-    fc.content = "updated version\n"
-    fc.puzzle_readme()
-    assert fc.paths.puzzle_readme.read_text(encoding="utf-8") == "updated version\n"
     fc.solution_readme()
     first_entry = fc.paths.readme_entry
     assert (
@@ -159,6 +180,6 @@ def test_puzzle_readme_and_solution_readme_update_behavior(
     )
     ws_readme = aoc_config.workspace / aoc_config.readme_file
     assert ws_readme.exists()
-    assert "- [AOC-2025](puzzles/2025/README.md)" in ws_readme.read_text(
+    assert "- [AOC-2025](solutions/2025/README.md)" in ws_readme.read_text(
         encoding="utf-8"
     )

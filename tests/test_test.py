@@ -11,7 +11,7 @@ from aoki.config import AocConfig
 def _setup_year_fixture(
     cfg: AocConfig, year: int, *, day1_code: str, day1_input: str, answers_text: str
 ) -> None:
-    year_pkg_dir = cfg.puzzles_dir / str(year)
+    year_pkg_dir = cfg.solutions_dir / str(year)
     year_pkg_dir.mkdir(parents=True, exist_ok=True)
     (year_pkg_dir / "__init__.py").touch(exist_ok=True)
     (year_pkg_dir / "day_01.py").write_text(day1_code, encoding="utf-8")

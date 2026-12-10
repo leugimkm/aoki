@@ -79,7 +79,7 @@ def get_test(year: int | str, config: AocConfig) -> list[tuple[str, ...]]:
 
 
 def get_modules(year: str | int, days: int, config: AocConfig) -> dict[int, ModuleType]:
-    root = str(config.puzzles_dir)
+    root = str(config.solutions_dir)
     if root not in sys.path:
         sys.path.insert(0, root)
     modules: dict[int, ModuleType] = {}

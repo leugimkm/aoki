@@ -15,8 +15,8 @@ def test_aoc_config_paths_and_helpers(aoc_config: AocConfig) -> None:
         aoc_config.puzzle_readme(2025, 3) == ws / "data" / "2025" / "readmes" / "03.md"
     )
     assert aoc_config.sample_file(2025, 3) == ws / "data" / "2025" / "samples" / "03.in"
-    assert aoc_config.solution_file(2025, 3) == ws / "puzzles" / "2025" / "day_03.py"
-    assert aoc_config.solution_readme(2025) == ws / "puzzles" / "2025" / "README.md"
+    assert aoc_config.solution_file(2025, 3) == ws / "solutions" / "2025" / "day_03.py"
+    assert aoc_config.solution_readme(2025) == ws / "solutions" / "2025" / "README.md"
     assert aoc_config.expected_answers(2025) == ws / "data" / "tests" / "2025.in"
 
 
@@ -36,7 +36,7 @@ def test_load_config_errors_when_missing_workspace_and_uses_defaults(
     ws.mkdir()
     cfg = load_config(ws)
     assert cfg.workspace == ws.resolve()
-    assert cfg.puzzles_dir == (ws / "puzzles").resolve()
+    assert cfg.solutions_dir == (ws / "solutions").resolve()
     assert cfg.data_dir == (ws / "data").resolve()
 
 
@@ -45,7 +45,7 @@ def test_load_config_merges_defaults_and_custom_toml(
 ) -> None:
     defaults_toml = """
 [defaults]
-root = "puzzles"
+solutions= "solutions"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
@@ -76,7 +76,7 @@ backoff = 1.0
     (ws / ".aoki" / "settings.toml").write_text(
         """
 [defaults]
-root = "custom_puzzles"
+solutions = "custom_solutions"
 data = "custom_data"
 samples = "custom_samples"
 
@@ -89,7 +89,7 @@ retries = 5
     )
     cfg = load_config(ws)
     assert cfg.workspace == ws.resolve()
-    assert cfg.puzzles_dir == (ws / "custom_puzzles").resolve()
+    assert cfg.solutions_dir == (ws / "custom_solutions").resolve()
     assert cfg.data_dir == (ws / "custom_data").resolve()
     assert cfg.inputs_dir == Path("inputs")
     assert cfg.samples_dir == Path("custom_samples")
@@ -107,7 +107,7 @@ def test_load_config_rejects_path_outside_workspace(
         "_load_defaults",
         lambda: {
             "defaults": {
-                "root": "puzzles",
+                "solutions": "solutions",
                 "data": "data",
                 "inputs": "inputs",
                 "readmes": "readmes",
@@ -133,7 +133,7 @@ def test_load_config_rejects_path_outside_workspace(
     ws = tmp_path / "workspace"
     (ws / ".aoki").mkdir(parents=True)
     (ws / ".aoki" / "settings.toml").write_text(
-        '[defaults]\nroot = "../outside"\n', encoding="utf-8"
+        '[defaults]\nsolutions = "../outside"\n', encoding="utf-8"
     )
     with pytest.raises(ValueError, match="outside the workspace"):
         load_config(ws)

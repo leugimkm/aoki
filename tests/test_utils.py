@@ -98,7 +98,7 @@ def test_create_file_creates_parent_dirs_and_appends(tmp_path: Path) -> None:
 def test_get_modules_loads_existing_days_and_skips_missing(
     aoc_config: AocConfig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    year_dir = aoc_config.puzzles_dir / "2025"
+    year_dir = aoc_config.solutions_dir / "2025"
     year_dir.mkdir(parents=True)
     (year_dir / "__init__.py").touch()
     (year_dir / "day_01.py").write_text("VALUE = 10\n", encoding="utf-8")

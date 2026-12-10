@@ -15,9 +15,74 @@ event featuring daily challenges throughout December.
 The challenges cover a variety of topics, including algorithms, data structures,
 mathematics, problem-solving, and programming concepts.
 
+## Getting Started
+
+This workspace is managed using [AoKI](https://github.com/leugimkm/aoki),
+a command-line toolkit for automating Advent of Code workflows (distributed
+through [PyPI](https://pypi.org/project/aoki/)).
+
+If you haven't initialized your workspace yet, run:
+
+```bash
+aoki init
+```
+
+Configure your Advent of Code session cookie in `.env`:
+
+```bash
+AOC_COOKIE="your-session-cookie"
+```
+
+## Usage
+
+Run these commands from the workspace root:
+
+|   Command | Description                                               |
+| --------: | :-------------------------------------------------------- |
+| `aoki -n` | Create puzzle files, download input, and open puzzle page |
+| `aoki -t` | Run solution with sample data                             |
+| `aoki -r` | Run solution with downloaded puzzle input                 |
+| `aoki -a` | Run all available solutions for the selected year         |
+| `aoki -d` | Download puzzle input                                     |
+| `aoki -u` | Update or regenerate puzzle README file                   |
+| `aoki -s` | Verify solutions against expected answers                 |
+
+You can target a specific puzzle by providing its year and day:
+
+```bash
+aoki 2022 1
+```
+
+Run `aoki --help` for the complete command reference.
+
+## Workspace Structure
+
+```text
+.
+├── .aoki/
+│   └── settings.toml
+├── .env
+├── README.md
+├── data/
+│   ├── <YYYY>/
+│   │   ├── inputs/
+│   │   ├── readmes/
+│   │   └── samples/
+│   └── tests/
+└── solutions/
+    └── <YYYY>/
+        ├── day_<DD>.py
+        └── README.md
+```
+
+## Privacy
+
 > [!IMPORTANT]
-> Keep `data/` private or ignored in Git. It contains personal puzzle inputs,
-> sample inputs, expected answers, and copyrighted Advent of Code descriptions.
+> `data/` stores personal inputs, puzzle descriptions, sample inputs, and
+> expected answers. Keep `data/` in a private repository, a private Git submodule,
+> or exclude it from version control entirely
+> (see the Advent of Code [FAQ](https://adventofcode.com/2026/about#faq_copying)).
+>
 > Keep `.env` private and never commit your `AOC_COOKIE`.
 
 {TOC_START}
@@ -26,11 +91,11 @@ mathematics, problem-solving, and programming concepts.
 
 
 def discover_years(config: AocConfig) -> list[int]:
-    if not config.puzzles_dir.is_dir():
+    if not config.solutions_dir.is_dir():
         return []
     years = [
         int(entry.name)
-        for entry in config.puzzles_dir.iterdir()
+        for entry in config.solutions_dir.iterdir()
         if entry.is_dir() and entry.name.isdigit() and len(entry.name) == 4
     ]
     return sorted(years)
@@ -45,7 +110,7 @@ def render_toc_section(config: AocConfig) -> str:
             "No puzzle years initialized yet. Run `aoki -n` to create your first puzzle.",
         ]
     else:
-        rel_puzzles = config.puzzles_dir.relative_to(config.workspace).as_posix()
+        rel_puzzles = config.solutions_dir.relative_to(config.workspace).as_posix()
         lines = [
             "## Table of Contents",
             "",
@@ -100,7 +165,7 @@ class Workspace:
             raise FileExistsError(f"Workspace already initialized: {self.root}")
         create_file(self.config_file, content=default_settings_text(), mode="w")
         config = self.load()
-        for directory in (config.puzzles_dir, *config.data_subdirs):
+        for directory in (config.solutions_dir, *config.data_subdirs):
             directory.mkdir(parents=True, exist_ok=True)
         create_file(self.env_file, content="", mode="a")
         sync_workspace_readme(config)

@@ -18,7 +18,7 @@ def _load_defaults() -> dict[str, Any]:
 @dataclass(frozen=True, slots=True)
 class AocConfig:
     workspace: Path
-    puzzles_dir: Path
+    solutions_dir: Path
     data_dir: Path
     inputs_dir: Path
     readmes_dir: Path
@@ -60,10 +60,10 @@ class AocConfig:
         return self.data_dir / str(year) / self.samples_dir / f"{day:02}.in"
 
     def solution_file(self, year: int, day: int) -> Path:
-        return self.puzzles_dir / str(year) / f"day_{day:02}.py"
+        return self.solutions_dir / str(year) / f"day_{day:02}.py"
 
     def solution_readme(self, year: int) -> Path:
-        return self.puzzles_dir / str(year) / self.readme_file
+        return self.solutions_dir / str(year) / self.readme_file
 
     def expected_answers(self, year: int) -> Path:
         return self.data_dir / self.tests_dir / f"{year}.in"
@@ -104,7 +104,7 @@ def load_config(workspace: Path) -> AocConfig:
     )
     return AocConfig(
         workspace=ws,
-        puzzles_dir=_workspace_path(ws, defaults["root"]),
+        solutions_dir=_workspace_path(ws, defaults["solutions"]),
         data_dir=_workspace_path(ws, defaults["data"]),
         inputs_dir=Path(defaults["inputs"]),
         readmes_dir=Path(defaults["readmes"]),

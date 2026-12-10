@@ -73,6 +73,12 @@ class FileCreator:
         create_file(path, content=content, mode="w")
         show(f"{label} has been created: {path}")
 
+    def _write_file(self, path: Path, content: str, label: str) -> None:
+        existed = path.exists()
+        create_file(path, content=content, mode="w")
+        action = "updated" if existed else "created"
+        show(f"{label} has been {action}: {path}")
+
     def create_files(self) -> None:
         self.puzzle_input()
         self.solution_file()
@@ -89,6 +95,12 @@ class FileCreator:
 
     def puzzle_tests(self) -> None:
         self._create_if_missing(self.paths.puzzle_tests, "", "Puzzle tests file")
+
+    def puzzle_input(self) -> None:
+        self._write_file(self.paths.puzzle_input, self.data, "Puzzle input file")
+
+    def puzzle_readme(self) -> None:
+        self._write_file(self.paths.puzzle_readme, self.content, "Puzzle README file")
 
     def solution_readme(self) -> None:
         readme = self.paths.solution_readme
@@ -110,11 +122,3 @@ class FileCreator:
             create_file(readme, content=self.paths.readme_entry, mode="a")
         sync_workspace_readme(self.config)
         show("Solution README has been updated!")
-
-    def puzzle_input(self) -> None:
-        create_file(self.paths.puzzle_input, content=self.data, mode="w")
-        show("Puzzle input file has been downloaded!")
-
-    def puzzle_readme(self) -> None:
-        create_file(self.paths.puzzle_readme, content=self.content, mode="w")
-        show("Puzzle README has been created/updated!")

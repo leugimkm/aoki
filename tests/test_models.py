@@ -11,7 +11,7 @@ from aoki.models import Data, Puzzle, PuzzleSolver
 
 
 def _write_solution(cfg: AocConfig, year: int, day: int, body: str) -> Path:
-    year_pkg_dir = cfg.puzzles_dir / str(year)
+    year_pkg_dir = cfg.solutions_dir / str(year)
     year_pkg_dir.mkdir(parents=True, exist_ok=True)
     (year_pkg_dir / "__init__.py").touch(exist_ok=True)
     sol_path = year_pkg_dir / f"day_{day:02}.py"

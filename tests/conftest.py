@@ -23,7 +23,7 @@ def make_config(tmp_path: Path) -> Callable[..., AocConfig]:
         ws = workspace or tmp_path
         return AocConfig(
             workspace=ws,
-            puzzles_dir=ws / "puzzles",
+            solutions_dir=ws / "solutions",
             data_dir=ws / "data",
             inputs_dir=Path("inputs"),
             readmes_dir=Path("readmes"),
