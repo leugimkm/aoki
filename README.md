@@ -70,7 +70,7 @@ This initializes the workspace by creating:
 - `.aoki/settings.toml`: workspace configuration (`settings.toml`).
 - `.env`: environment variables.
 - `data/`: puzzle inputs, descriptions, samples and expected answers.
-- `puzzles/`: solution modules organized by year and day.
+- `solutions/`: solution modules organized by year and day.
 - `README.md`: workspace documentation with privacy notes and a dynamic year index.
 
 > [!IMPORTANT]
@@ -98,7 +98,7 @@ This initializes the workspace by creating:
 │   └── tests/
 │       ├── <YYYY>.in
 │       └── ...
-└── puzzles/
+└── solutions/
     ├── <yyyy>/
     │   ├── day_<dd>.py
     │   ├── ...
@@ -112,7 +112,7 @@ Actual files and directories depend on the initialized puzzles and configuration
 > `data/` stores personal inputs, puzzle descriptions, sample inputs, and
 > expected answers. Keep `data/` in a private repository, a private Git submodule,
 > or exclude it from version control entirely
-> (see the Advent of Code [FAQ](https://adventofcode.com/2026/about#faq_copying)).
+> (see the Advent of Code [FAQ](https://adventofcode.com/about#faq_copying)).
 
 ## Configuration
 
@@ -136,7 +136,7 @@ package defaults. Paths resolving outside the workspace are rejected.
 
 ```toml
 [defaults]
-root = "puzzles"
+solutions = "solutions"
 data = "data"
 inputs = "inputs"
 readmes = "readmes"
@@ -160,6 +160,10 @@ timeout = 15.0
 backoff = 1.0
 ```
 
+- `defaults.solutions` (`solutions`) sets the base directory for solution
+  modules and per-year `README.md` indexes.
+- `defaults.data` (`data`) sets the base directory for inputs, puzzle readmes,
+  samples, and expected answers.
 - `defaults.samples` (`samples`) resolves per puzzle as `data/<yyyy>/samples/<dd>.in`
   for sample runs (`-t`).
 - `defaults.tests` (`tests`) resolves as `data/tests/<yyyy>.in`
@@ -177,10 +181,10 @@ Create the solution module and retrieve the corresponding puzzle resources:
 aoki -n
 ```
 
-- Creates `puzzles/<yyyy>/day_<dd>.py`, `data/<yyyy>/samples/<dd>.in` and
+- Creates `solutions/<yyyy>/day_<dd>.py`, `data/<yyyy>/samples/<dd>.in` and
   `data/tests/<yyyy>.in` only if missing.
 - Writes or updates `data/<yyyy>/inputs/<dd>.in` and `data/<yyyy>/readmes/<dd>.md`.
-- Adds or updates the entry in `puzzles/<yyyy>/README.md` and syncs the
+- Adds or updates the entry in `solutions/<yyyy>/README.md` and syncs the
   workspace `README.md` index.
 
 Generated solution template:
