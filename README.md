@@ -316,28 +316,8 @@ Contributions are welcome! Whether you're fixing a bug, improving existing
 functionality, enhancing documentation, or proposing a new feature, your help
 is appreciated.
 
-### Local setup
-
-Clone the repository and synchronize the development environment:
-
-```bash
-git clone https://github.com/leugimkm/aoki.git && cd aoki && uv sync
-```
-
-### Workflow
-
-- Create a feature branch (`git checkout -b feature/my-feature`).
-- Implement your changes, add or update tests, and update documentation if
-  user-facing behavior changes.
-- Run the test suite (`uv run pytest -v`) before opening a pull request.
-- Commit your changes, push your branch, and open a pull request.
-
-### Guidelines
-
-- Scope & clarity: Keep changes focused, simple, and aligned with existing code
-  conventions and supported Python versions.
-- Tests: Keep tests passing and add coverage for bug fixes or new behavior.
-- Big changes: Open an issue first to discuss major architectural or CLI changes.
+Before contributing, please read our [Contributing Guide](./CONTRIBUTING.md) for
+development setup, guidelines, and pull request instructions.
 
 ## License
 
