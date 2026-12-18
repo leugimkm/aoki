@@ -27,18 +27,10 @@ version = release = pyproject_data["project"]["version"]
 
 extensions = [
     "sphinx.ext.autodoc",
-    'sphinx.ext.autosummary',
     "sphinx.ext.napoleon",
     "sphinx.ext.todo",
     "sphinx_copybutton",
 ]
-autosummary_generate = True
-autodoc_default_options = {
-    "members": True,
-    "show-inheritance": True,
-    "undoc-members": True,
-    "imported-members": False,
-}
 templates_path = ['_templates']
 suppress_warnings = ["ref.python"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
