@@ -3,7 +3,7 @@
    :caption: Contents:
    :hidden:
 
-   generated/modules
+   modules
 
 ===============================
 AoKI - Advent of Kode Interface
