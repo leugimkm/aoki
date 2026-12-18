@@ -38,9 +38,6 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Generate API documentation
-        run: uv run sphinx-apidoc -f -e -M -o docs/source src/aoki
-
       - name: Build Sphinx HTML
         run: uv run sphinx-build -E -W --keep-going -b html docs/source docs/build/html
 
