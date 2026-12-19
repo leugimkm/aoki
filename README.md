@@ -25,8 +25,8 @@ Focus on solving puzzles. Let `aoki` handle the workflow.
 
 ### Requirements
 
-- **Python** version compatible with `pyproject.toml` (3.12 or later).
-- **[uv](https://docs.astral.sh/uv/)** or **pip**.
+- [Python](https://www.python.org/) version compatible with `pyproject.toml` (3.12 or later).
+- [uv](https://docs.astral.sh/uv/) or `pip`.
 - An [Advent of Code](https://adventofcode.com) account and session cookie.
 
 ### Installation

@@ -48,8 +48,8 @@ Getting Started
 Requirements
 ------------
 
-* **Python** version compatible with ``pyproject.toml`` (3.12 or later).
-* **`uv <https://docs.astral.sh/uv/>`_** or **pip**.
+* `Python <https://www.python.org/>`_ version compatible with ``pyproject.toml`` (3.12 or later).
+* `uv <https://docs.astral.sh/uv/>`_ or ``pip``.
 * An `Advent of Code <https://adventofcode.com>`_ account and session cookie.
 
 Installation
