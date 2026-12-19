@@ -27,16 +27,23 @@ version = release = pyproject_data["project"]["version"]
 
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.todo",
     "sphinx_copybutton",
 ]
 templates_path = ['_templates']
-suppress_warnings = ["ref.python"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+
+suppress_warnings = ["ref.python"]
+language = "en"
 todo_include_todos = True
 napoleon_google_docstring = True
-language = "en"
+
+autosummary_generate = True
+autosummary_imported_members = False
+
+autodoc_typehints = "description"
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
