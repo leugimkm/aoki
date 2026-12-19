@@ -12,10 +12,36 @@ logger = logging.getLogger(__name__)
 
 
 def _configure_logging() -> None:
+    """Configure the application logging system.
+
+    Initializes the root logging configuration with the INFO level
+    and a message-only output format, without additional metadata
+    such as timestamps or logger names.
+    """
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 
 def main() -> None:
+    """Execute the AoKI command-line application.
+
+    Configures logging, processes help and workspace initialization
+    commands, loads the existing workspace configuration, and
+    dispatches the requested Advent of Code operation.
+
+    Supported operations include running puzzle solutions, executing
+    sample tests, running all available solutions, downloading puzzle
+    inputs, creating new puzzle files, updating puzzle READMEs,
+    and verifying solutions against expected answers.
+
+    Client and solver instances are initialized lazily so that
+    unnecessary resources are not created when their functionality
+    is not required.
+
+    Raises:
+        SystemExit: If workspace discovery fails or argument parsing
+            terminates the application due to invalid arguments
+            or an explicit exit request.
+    """
     _configure_logging()
 
     if any(flag in sys.argv[1:] for flag in ("-h", "--help")):

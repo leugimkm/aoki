@@ -91,6 +91,19 @@ Run `aoki --help` for the complete command reference.
 
 
 def discover_years(config: AocConfig) -> list[int]:
+    """Discover the Advent of Code years available in the workspace.
+
+    Scans the configured solutions directory and identifies subdirectories
+    whose names consist of exactly four digits. Returns the discovered
+    years in ascending order.
+
+    Args:
+        config (AocConfig): Advent of Code application configuration.
+
+    Returns:
+        list[int]: Sorted list of years containing solution directories.
+
+    """
     if not config.solutions_dir.is_dir():
         return []
     years = [
@@ -102,6 +115,23 @@ def discover_years(config: AocConfig) -> list[int]:
 
 
 def render_toc_section(config: AocConfig) -> str:
+    """Generate the workspace README table of contents.
+
+    Discovers the available puzzle years and generates a Markdown
+    section containing links to their respective solutions READMEs.
+
+    If no puzzle years are available, generates an informational
+    message prompting the user to initialize the first puzzle.
+
+    The generated section is wrapped in dedicated markers to allow
+    subsequent updates without modifying the rest of the README.
+
+    Args:
+        config (AocConfig): Advent of Code application configuration.
+
+    Returns:
+        str: Markdown table of contents enclosed by the TOC markers.
+    """
     years = discover_years(config)
     if not years:
         lines = [
@@ -124,6 +154,21 @@ def render_toc_section(config: AocConfig) -> str:
 
 
 def sync_workspace_readme(config: AocConfig) -> None:
+    """Create or synchronize the workspace README table of contents.
+
+    Generates the current table of contents and updates the workspace
+    README while preserving its existing content.
+
+    If the README does not exist, creates it using the default workspace
+    README template and inserts the generated table of contents.
+
+    If both TOC markers are present in the existing README, replaces
+    the content between them. Otherwise, appends a new TOC section
+    to the end of the file.
+
+    Args:
+        config (AocConfig): Advent of Code application configuration.
+    """
     readme_path = config.workspace / config.readme_file
     toc_block = render_toc_section(config)
     if not readme_path.exists():
@@ -145,22 +190,75 @@ def sync_workspace_readme(config: AocConfig) -> None:
 
 
 class Workspace:
+    """Manage the initialization and configuration of an AoKI workspace.
+
+    Provides methods to initialize new workspaces, load existing
+    configurations, and discover workspace directories.
+
+    A workspace contains the application settings, environment file,
+    puzzle solutions, and Advent of Code data directories.
+
+    Attributes:
+        root (Path): Resolved root directory of the workspace.
+    """
+
     def __init__(self, root: Path | None = None) -> None:
+        """Initialize a workspace instance.
+
+        Uses the provided directory as the workspace root. If no
+        directory is specified, the current working directory is used.
+
+        Args:
+            root (Path | None): Optional workspace root directory.
+                Defaults to the current working directory.
+        """
         self.root = (root or Path.cwd()).resolve()
 
     @property
     def config_file(self) -> Path:
+        """Get the path to the workspace configuration file.
+
+        Returns:
+            Path: Path to ``.aoki/settings.toml`` within the workspace.
+        """
         return self.root / ".aoki" / "settings.toml"
 
     @property
     def env_file(self) -> Path:
+        """Get the path to the workspace environment file.
+
+        Returns:
+            Path: Path to the ``.env`` file within the workspace.
+        """
         return self.root / ".env"
 
     @property
     def initialized(self) -> bool:
+        """Check whether the workspace has been initialized.
+
+        Determines whether the workspace configuration file exists
+        as a regular file.
+
+        Returns:
+            bool: ``True`` if the configuration file exists,
+            otherwise ``False``.
+        """
         return self.config_file.is_file()
 
     def init(self) -> AocConfig:
+        """Initialize a new Advent of Code workspace.
+
+        Creates the default application configuration, loads its settings,
+        initializes the configured solutions and data directories,
+        creates an empty environment file, and generates the workspace
+        README.
+
+        Returns:
+            AocConfig: Loaded configuration of the initialized workspace.
+
+        Raises:
+            FileExistsError: If the workspace has already been initialized.
+        """
         if self.initialized:
             raise FileExistsError(f"Workspace already initialized: {self.root}")
         create_file(self.config_file, content=default_settings_text(), mode="w")
@@ -172,10 +270,43 @@ class Workspace:
         return config
 
     def load(self) -> AocConfig:
+        """Load the configuration of the current workspace.
+
+        Reads the default application settings and merges any custom
+        settings defined in the workspace configuration file.
+
+        Returns:
+            AocConfig: Loaded and validated workspace configuration.
+
+        Raises:
+            NotADirectoryError: If the workspace directory does not exist
+                or is not a directory.
+            ValueError: If a configured path resolves outside the workspace.
+            KeyError: If a required configuration setting is missing.
+            tomllib.TOMLDecodeError: If the configuration file contains
+                invalid TOML syntax.
+        """
         return load_config(self.root)
 
     @classmethod
     def discover(cls, root: Path | None = None) -> Self:
+        """Discover and load an existing Advent of Code workspace.
+
+        Creates a workspace instance using the provided root directory
+        or the current working directory, then verifies that its
+        configuration file exists.
+
+        Args:
+            root (Path | None): Optional workspace root directory.
+                Defaults to the current working directory.
+
+        Returns:
+            Self: Discovered workspace instance.
+
+        Raises:
+            FileNotFoundError: If no initialized workspace is found
+                in the specified directory.
+        """
         workspace = cls(root)
         if not workspace.initialized:
             raise FileNotFoundError(
